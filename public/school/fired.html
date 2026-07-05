@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fired Records - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">A</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Admin Name</div>
+                    <span class="user-role-badge" data-i18n="role_school">School Admin</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="students.html" class="menu-item" data-i18n="manage_students_title">Manage Students</a></li>
+                <li><a href="companies.html" class="menu-item" data-i18n="manage_companies_title">Manage Companies</a></li>
+                <li><a href="statistics.html" class="menu-item" data-i18n="stats_title">Statistics</a></li>
+                <li><a href="fired.html" class="menu-item active" data-i18n="fired_students_title">Fired Records</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 data-i18n="fired_students_title">Fired Records</h1>
+                    <p data-i18n="fired_students_subtitle">Track international students who were terminated or fired by corporate partners.</p>
+                </div>
+            </div>
+
+            <!-- Fired Students Section -->
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; margin-bottom: 20px;">
+                <h2 class="section-title" style="font-size: 1.3rem;" data-i18n="fired_students_title">Fired Records</h2>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <label for="date-filter" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);" data-i18n="lbl_filter_time">Timeframe:</label>
+                    <select id="date-filter" class="form-control" style="width: 160px; padding: 6px 12px; font-size: 0.85rem; cursor: pointer;">
+                        <option value="all" data-i18n="opt_all_time">All Time</option>
+                        <option value="7" data-i18n="opt_last_7">Last 7 Days</option>
+                        <option value="30" data-i18n="opt_last_30">Last 30 Days</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="table-container" style="margin-bottom: 40px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="th_applicant">Student</th>
+                            <th data-i18n="th_company">Company</th>
+                            <th data-i18n="th_job">Job Title</th>
+                            <th data-i18n="th_applied_date">Date Terminated</th>
+                            <th data-i18n="th_status">Status</th>
+                            <th style="min-width: 250px;" data-i18n="lbl_reason">Termination Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fired-apps-tbody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted);" data-i18n="jobs_loading">Loading records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student">Student</option>
+            <option value="company">Company Admin</option>
+            <option value="school" selected>School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('school');
+            if (!user) return;
+
+            const profileRes = await window.API.getMe();
+            let currentUser = user;
+            if (profileRes && profileRes.success) {
+                currentUser = profileRes.user;
+            }
+
+            document.getElementById("nav-name").textContent = currentUser.name;
+            document.getElementById("nav-avatar").textContent = currentUser.name.charAt(0).toUpperCase();
+
+            // Load and filter fired applications
+            let allFiredApps = [];
+            async function loadFiredApplications() {
+                const res = await window.API.getRecentApplicationsForAdmin();
+                const tbody = document.getElementById("fired-apps-tbody");
+
+                if (res && res.success) {
+                    // Filter down to only 'fired' status
+                    allFiredApps = res.applications.filter(app => app.status === 'fired');
+                    renderFiredAppsTable();
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-danger); padding: 30px;">
+                                Failed to fetch fired records.
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            function renderFiredAppsTable() {
+                const tbody = document.getElementById("fired-apps-tbody");
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const timeframe = document.getElementById("date-filter").value;
+
+                let filteredApps = allFiredApps;
+                if (timeframe !== 'all') {
+                    const days = parseInt(timeframe);
+                    const cutoffDate = new Date();
+                    cutoffDate.setDate(cutoffDate.getDate() - days);
+
+                    filteredApps = allFiredApps.filter(app => {
+                        const appDate = new Date(app.applied_date);
+                        return appDate >= cutoffDate;
+                    });
+                }
+
+                if (filteredApps.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                ${currentLang === 'zh-TW' ? '尚無解僱記錄。' : 'No fired records found.'}
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = filteredApps.map(app => {
+                        const dateStr = new Date(app.applied_date).toLocaleDateString(
+                            currentLang === 'zh-TW' ? 'zh-TW' : 'en-US',
+                            { day: 'numeric', month: 'short', year: 'numeric' }
+                        );
+                        const relativeStr = window.getRelativeTime(app.created_at || app.applied_date, currentLang);
+                        
+                        const statusClass = 'status-fired';
+                        const statusText = currentLang === 'zh-TW' ? '已解僱' : 'Fired';
+                        
+                        const reasonText = app.termination_reason || '-';
+
+                        return `
+                            <tr style="border-bottom: 1px solid var(--surface-border); transition: var(--transition);">
+                                <td style="padding: 14px 12px;">
+                                    <strong>${app.student_name}</strong>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">${app.student_email}</div>
+                                </td>
+                                <td style="padding: 14px 12px;">${app.company_name}</td>
+                                <td style="padding: 14px 12px;"><strong>${app.job_title}</strong></td>
+                                <td style="padding: 14px 12px;">
+                                    <div>${dateStr}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">🕒 ${relativeStr}</div>
+                                </td>
+                                <td style="padding: 14px 12px;">
+                                    <span class="badge badge-status ${statusClass}">${statusText}</span>
+                                </td>
+                                <td style="padding: 14px 12px; font-style: italic; color: #b91c1c; font-weight: 500;">
+                                    💬 "${reasonText}"
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            document.getElementById("date-filter").addEventListener("change", renderFiredAppsTable);
+
+            document.addEventListener('languageChanged', () => {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                // Trigger translation helper
+                window.localizePage();
+                renderFiredAppsTable();
+            });
+
+            // Demo switcher
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "student") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockStudent = { id: 1, email: "student@demo.com", name: "Aria Wijaya", role: "student" };
+                    localStorage.setItem("user", JSON.stringify(mockStudent));
+                    window.location.href = "../student/dashboard.html";
+                } else if (target === "company") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockCompany = { id: 3, email: "company@demo.com", name: "Budi Santoso", role: "company" };
+                    localStorage.setItem("user", JSON.stringify(mockCompany));
+                    window.location.href = "../company/dashboard.html";
+                }
+            });
+
+            // Logout
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            // Initial load
+            await loadFiredApplications();
+            window.localizePage();
+        });
+    </script>
+</body>
+</html>

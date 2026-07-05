@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">A</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Admin Name</div>
+                    <span class="user-role-badge" data-i18n="role_school">School Admin</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="students.html" class="menu-item active" data-i18n="manage_students_title">Manage Students</a></li>
+                <li><a href="companies.html" class="menu-item" data-i18n="manage_companies_title">Manage Companies</a></li>
+                <li><a href="statistics.html" class="menu-item" data-i18n="stats_title">Statistics</a></li>
+                <li><a href="fired.html" class="menu-item" data-i18n="fired_students_title">Fired Records</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 data-i18n="manage_students_title">Manage International Students</h1>
+                    <p data-i18n="manage_students_subtitle">Verify academic immigration records to approve OPT/CPT work authorization.</p>
+                </div>
+            </div>
+
+            <!-- Students List Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="th_applicant">Student</th>
+                            <th data-i18n="lbl_university">University / School</th>
+                            <th data-i18n="lbl_major">Major</th>
+                            <th data-i18n="lbl_visa">Visa Type</th>
+                            <th data-i18n="lbl_grad">Graduation Date</th>
+                            <th data-i18n="th_placement">Internship Placement</th>
+                            <th data-i18n="th_status">Verification Status</th>
+                            <th data-i18n="th_action">Admin Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-tbody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: var(--text-muted);" data-i18n="jobs_loading">Loading students...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Student Applications Modal -->
+    <div class="modal" id="apps-modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 id="apps-modal-title">Student Applications</h3>
+                <button class="modal-close" id="apps-modal-close-btn">&times;</button>
+            </div>
+            <div style="display: flex; justify-content: flex-end; padding: 10px 20px 0; gap: 10px; align-items: center;">
+                <label for="modal-date-filter" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);" data-i18n="lbl_filter_time">Timeframe:</label>
+                <select id="modal-date-filter" class="form-control" style="width: 160px; padding: 6px 12px; font-size: 0.85rem; cursor: pointer;">
+                    <option value="all" data-i18n="opt_all_time">All Time</option>
+                    <option value="7" data-i18n="opt_last_7">Last 7 Days</option>
+                    <option value="30" data-i18n="opt_last_30">Last 30 Days</option>
+                </select>
+            </div>
+            <div class="modal-body" style="padding-top: 10px;">
+                <div class="table-container" style="box-shadow: none; border: 1px solid var(--border); border-radius: var(--radius-sm); max-height: 400px; overflow-y: auto; margin-bottom: 0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="th_company">Company</th>
+                                <th data-i18n="th_job">Job Title</th>
+                                <th data-i18n="th_applied_date">Date Applied</th>
+                                <th data-i18n="th_status">Application Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="apps-tbody">
+                            <!-- Dynamically loaded -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="apps-modal-close-footer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student">Student</option>
+            <option value="company">Company Admin</option>
+            <option value="school" selected>School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('school');
+            if (!user) return;
+
+            document.getElementById("nav-name").textContent = user.name;
+            document.getElementById("nav-avatar").textContent = user.name.charAt(0).toUpperCase();
+
+            // Load data mahasiswa
+            async function loadStudents() {
+                const res = await window.API.getSchoolStudents();
+                const tbody = document.getElementById("students-tbody");
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                if (res && res.success) {
+                    const students = res.students;
+                    if (students.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    No international students registered on the platform.
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        const verifiedLabel = currentLang === 'zh-TW' ? '已驗證' : 'Verified';
+                        const unverifiedLabel = currentLang === 'zh-TW' ? '未驗證' : 'Unverified';
+                        
+                        const verifyBtnTxt = currentLang === 'zh-TW' ? '驗證身分' : 'Verify';
+                        const revokeBtnTxt = window.TRANSLATIONS[currentLang]?.btn_revoke_verif || 'Revoke Verify';
+
+                        tbody.innerHTML = students.map(stud => {
+                            const gradDate = stud.graduation_date ? 
+                                new Date(stud.graduation_date).toLocaleDateString(currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', {day: 'numeric', month: 'short', year: 'numeric'}) : 
+                                `<span style="color:var(--text-muted); font-style:italic;">${currentLang === 'zh-TW' ? '未設定' : 'Not set'}</span>`;
+
+                             const cardLink = stud.student_card_url ? 
+                                 `<a href="javascript:void(0)" onclick="window.openDocumentPreview('${window.resolveUploadUrl(stud.student_card_url)}', '${stud.name.replace(/'/g, "\\'")} - Student ID')" class="document-link">
+                                     ${window.TRANSLATIONS[currentLang]?.view_student_id || 'View Student ID 👁️'}
+                                  </a>` : 
+                                `<span data-i18n="no_student_id" style="font-size: 0.75rem; color: var(--text-muted); font-style: italic; display: block; margin-top: 4px;">
+                                    ${window.TRANSLATIONS[currentLang]?.no_student_id || 'No card provided'}
+                                 </span>`;
+
+                            const phoneText = stud.phone ? 
+                                `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">📞 ${stud.phone}</div>` : 
+                                ``;
+
+                            const placementText = stud.internship_placed ? 
+                                `<span class="badge badge-status status-hired" style="font-size: 0.8rem; text-transform: none; font-weight: 600;">🎉 ${stud.internship_placed}</span>` : 
+                                `<span style="color:var(--text-muted); font-style:italic;">${currentLang === 'zh-TW' ? '尚未錄取' : 'Not hired yet'}</span>`;
+
+                            const viewAppsBtn = `<button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.7rem; margin-top: 6px; display: block;" onclick="window.viewStudentApps(${stud.id}, '${stud.name.replace(/'/g, "\\'")}')">
+                                 ${window.TRANSLATIONS[currentLang]?.btn_view_apps || '📋 View Applications'}
+                             </button>`;
+
+                            return `
+                                <tr>
+                                    <td>
+                                        <strong>${stud.name}</strong>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">${stud.email}</div>
+                                        ${phoneText}
+                                        ${cardLink}
+                                    </td>
+                                    <td>${stud.university}</td>
+                                    <td>${stud.major}</td>
+                                    <td><span class="badge badge-visa">${stud.visa_type || '-'}</span></td>
+                                    <td>${gradDate}</td>
+                                    <td>
+                                         ${placementText}
+                                         ${viewAppsBtn}
+                                     </td>
+                                    <td>
+                                        ${stud.verified ? 
+                                            `<span class="badge badge-status status-hired">${verifiedLabel}</span>` : 
+                                            `<span class="badge badge-status status-pending">${unverifiedLabel}</span>`}
+                                    </td>
+                                    <td>
+                                        <div style="display: flex; gap: 8px; align-items: center;">
+                                            ${stud.verified ? `
+                                                <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem; min-width: 95px;" onclick="window.verifyStudent(${stud.id}, false)">
+                                                    ${revokeBtnTxt}
+                                                </button>
+                                            ` : `
+                                                <button class="btn btn-success" style="padding: 4px 8px; font-size: 0.75rem; min-width: 95px;" onclick="window.verifyStudent(${stud.id}, true)">
+                                                    ${verifyBtnTxt}
+                                                </button>
+                                            `}
+                                            <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.deleteStudent(${stud.id})">
+                                                ${currentLang === 'zh-TW' ? '刪除' : 'Delete'}
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: var(--text-danger); padding: 30px;">
+                                Failed to fetch students.
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            window.verifyStudent = async function(id, verified) {
+                const res = await window.API.verifyStudent(id, verified);
+                if (res && res.success) {
+                    const currentLang = localStorage.getItem('lang') || 'en';
+                    let toastMsg = "";
+                    if (verified) {
+                        toastMsg = currentLang === 'zh-TW' ? "學生身分已驗證成功！" : "Student verified successfully!";
+                    } else {
+                        toastMsg = currentLang === 'zh-TW' ? "已撤銷驗證，學生帳號已刪除，須重新註冊。" : "Verification revoked. Student account deleted and they must register again.";
+                    }
+                    window.showToast(toastMsg, "success");
+                    loadStudents();
+                } else {
+                    window.showToast(res?.message || "Failed to update verification status.", "error");
+                }
+            };
+
+            window.deleteStudent = async function(id) {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const confirmMsg = currentLang === 'zh-TW' 
+                    ? "確定要永久刪除此學生帳號嗎？此操作無法復原。" 
+                    : "Are you sure you want to permanently delete this student account? This action cannot be undone.";
+                
+                if (confirm(confirmMsg)) {
+                    const res = await window.API.deleteStudent(id);
+                    if (res && res.success) {
+                        window.showToast(currentLang === 'zh-TW' ? "學生帳號已成功刪除。" : "Student account deleted successfully.", "success");
+                        loadStudents();
+                    } else {
+                        window.showToast(res?.message || "Failed to delete student.", "error");
+                    }
+                }
+            };
+
+            document.addEventListener('languageChanged', () => {
+                loadStudents();
+                if (appsModal.classList.contains("active")) {
+                    renderStudentAppsInModal();
+                }
+            });
+
+            loadStudents();
+
+            // Modal Elements
+            const appsModal = document.getElementById("apps-modal");
+            const appsModalTitle = document.getElementById("apps-modal-title");
+            const appsTbody = document.getElementById("apps-tbody");
+            const closeFooter = document.getElementById("apps-modal-close-footer");
+
+            // Open modal and load student applications
+            let loadedStudentApps = [];
+            
+            function renderStudentAppsInModal() {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const timeframe = document.getElementById("modal-date-filter").value;
+                
+                let filteredApps = loadedStudentApps;
+                if (timeframe !== 'all') {
+                    const days = parseInt(timeframe);
+                    const cutoffDate = new Date();
+                    cutoffDate.setDate(cutoffDate.getDate() - days);
+                    
+                    filteredApps = loadedStudentApps.filter(app => {
+                        const appDate = new Date(app.applied_date);
+                        return appDate >= cutoffDate;
+                    });
+                }
+                
+                if (filteredApps.length === 0) {
+                    appsTbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                                ${currentLang === 'zh-TW' ? '此段時間內尚無申請記錄。' : 'No applications found in this timeframe.'}
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    appsTbody.innerHTML = filteredApps.map(app => {
+                        const dateApplied = new Date(app.applied_date).toLocaleDateString(
+                            currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', 
+                            { day: 'numeric', month: 'short', year: 'numeric' }
+                        );
+                        
+                        // Map status to css class and localization
+                        let statusClass = 'status-pending';
+                        let statusText = app.status;
+                        if (app.status === 'hired') {
+                            statusClass = 'status-hired';
+                            statusText = currentLang === 'zh-TW' ? '已錄取' : 'Hired';
+                        } else if (app.status === 'shortlisted') {
+                            statusClass = 'status-shortlisted';
+                            statusText = currentLang === 'zh-TW' ? '已列入候選' : 'Shortlisted';
+                        } else if (app.status === 'rejected') {
+                            statusClass = 'status-rejected';
+                            statusText = currentLang === 'zh-TW' ? '未錄取' : 'Rejected';
+                        } else if (app.status === 'fired') {
+                            statusClass = 'status-fired';
+                            statusText = currentLang === 'zh-TW' ? '已解僱' : 'Fired';
+                        } else {
+                            statusText = currentLang === 'zh-TW' ? '待處理' : 'Pending';
+                        }
+                        
+                        const relativeStr = window.getRelativeTime(app.created_at || app.applied_date, currentLang);
+                        return `
+                            <tr>
+                                <td><strong>${app.company_name}</strong></td>
+                                <td>${app.job_title}</td>
+                                <td>
+                                    <div>${dateApplied}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">🕒 ${relativeStr}</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-status ${statusClass}">${statusText}</span>
+                                    ${((app.status === 'fired' || app.status === 'rejected') && app.termination_reason) ? `
+                                        <div style="margin-top: 4px; font-size: 0.725rem; color: var(--danger); max-width: 180px; line-height: 1.3; font-style: italic;">
+                                            <strong>💬 ${currentLang === 'zh-TW' ? '原因' : 'Reason'}:</strong> "${app.termination_reason}"
+                                        </div>
+                                    ` : ''}
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            document.getElementById("modal-date-filter").addEventListener("change", renderStudentAppsInModal);
+
+            window.viewStudentApps = async function(studentId, studentName) {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                
+                // Reset filter select to 'all'
+                document.getElementById("modal-date-filter").value = "all";
+                
+                // Set button and title translation
+                closeFooter.textContent = currentLang === 'zh-TW' ? '關閉' : 'Close';
+                appsModalTitle.textContent = currentLang === 'zh-TW' 
+                    ? `${studentName} 的申請記錄` 
+                    : `Applications for ${studentName}`;
+                
+                // Show loading state
+                appsTbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                            ${currentLang === 'zh-TW' ? '正在載入申請記錄...' : 'Loading applications...'}
+                        </td>
+                    </tr>
+                `;
+                
+                appsModal.classList.add("active");
+                
+                // Fetch data
+                const res = await window.API.getStudentApplicationsForAdmin(studentId);
+                if (res && res.success) {
+                    loadedStudentApps = res.applications;
+                    renderStudentAppsInModal();
+                } else {
+                    appsTbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-danger); padding: 20px;">
+                                ${currentLang === 'zh-TW' ? '無法載入申請記錄。' : 'Failed to load applications.'}
+                            </td>
+                        </tr>
+                    `;
+                }
+            };
+            
+            // Close modal handlers
+            const closeBtn = document.getElementById("apps-modal-close-btn");
+            
+            function closeModal() {
+                appsModal.classList.remove("active");
+            }
+            
+            closeBtn.addEventListener("click", closeModal);
+            closeFooter.addEventListener("click", closeModal);
+            window.addEventListener("click", (e) => {
+                if (e.target === appsModal) {
+                    closeModal();
+                }
+            });
+
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "student") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockStudent = { id: 1, email: "student@demo.com", name: "Aria Wijaya", role: "student" };
+                    localStorage.setItem("user", JSON.stringify(mockStudent));
+                    window.location.href = "../student/dashboard.html";
+                } else if (target === "company") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockCompany = { id: 3, email: "company@demo.com", name: "Budi Santoso", role: "company" };
+                    localStorage.setItem("user", JSON.stringify(mockCompany));
+                    window.location.href = "../company/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <style>
+        .chart-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+        .chart-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+        .metric-card {
+            transition: var(--transition);
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md) !important;
+        }
+        @media print {
+            .sidebar, .demo-switcher, .btn, .dashboard-header p {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            .chart-card, .table-container {
+                box-shadow: none !important;
+                border: 1px solid var(--border) !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">A</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Admin Name</div>
+                    <span class="user-role-badge" data-i18n="role_school">School Admin</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="students.html" class="menu-item" data-i18n="manage_students_title">Manage Students</a></li>
+                <li><a href="companies.html" class="menu-item" data-i18n="manage_companies_title">Manage Companies</a></li>
+                <li><a href="statistics.html" class="menu-item active" data-i18n="stats_title">Statistics</a></li>
+                <li><a href="fired.html" class="menu-item" data-i18n="fired_students_title">Fired Records</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <div class="dashboard-title">
+                    <h1 data-i18n="stats_title" style="font-size: 1.8rem; font-weight: 800;">Job Statistics & Reports</h1>
+                    <p data-i18n="stats_subtitle" style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">Monitor key metrics, visa distributions, and international student placement rates.</p>
+                </div>
+            </div>
+
+            <!-- Mini Summary Stats Grid -->
+            <div class="dashboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                <!-- Card 1: Registered Students -->
+                <div class="metric-card" style="display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+                    <div class="metric-info">
+                        <h3 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 8px;" data-i18n="metric_students">Total Students</h3>
+                        <div class="metric-value" id="stat-total-students" style="font-size: 2rem; font-weight: 800; color: var(--text-main);">0</div>
+                        <span id="stat-verified-subtext" style="font-size: 0.75rem; color: var(--success); font-weight: 600;">0 Verified</span>
+                    </div>
+                    <div class="metric-icon" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: var(--primary-light); color: var(--primary);">👨‍🎓</div>
+                </div>
+                <!-- Card 2: Student Verification Rate -->
+                <div class="metric-card" style="display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+                    <div class="metric-info">
+                        <h3 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 8px;" data-i18n="metric_verify_rate">Verification Rate</h3>
+                        <div class="metric-value" id="stat-verify-rate" style="font-size: 2rem; font-weight: 800; color: var(--text-main);">0%</div>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Status Verified ratio</span>
+                    </div>
+                    <div class="metric-icon" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: var(--success-light); color: var(--success);">🛡️</div>
+                </div>
+                <!-- Card 3: Active Job Posts -->
+                <div class="metric-card" style="display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+                    <div class="metric-info">
+                        <h3 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 8px;" data-i18n="stat_jobs">Active Jobs</h3>
+                        <div class="metric-value" id="stat-total-jobs" style="font-size: 2rem; font-weight: 800; color: var(--text-main);">0</div>
+                        <span id="stat-companies-subtext" style="font-size: 0.75rem; color: var(--text-muted);">0 Partner companies</span>
+                    </div>
+                    <div class="metric-icon" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: #eef2ff; color: var(--primary);">💼</div>
+                </div>
+                <!-- Card 4: Total Applications -->
+                <div class="metric-card" style="display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+                    <div class="metric-info">
+                        <h3 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 8px;" data-i18n="metric_total_apps">Applications</h3>
+                        <div class="metric-value" id="stat-total-apps" style="font-size: 2rem; font-weight: 800; color: var(--text-main);">0</div>
+                        <span id="stat-placement-subtext" style="font-size: 0.75rem; color: var(--warning); font-weight: 600;">Placement Rate: 0%</span>
+                    </div>
+                    <div class="metric-icon" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: var(--warning-light); color: var(--warning);">📋</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 25px; margin-bottom: 30px;">
+                <!-- Chart 1: Donut Chart for Application Outcomes -->
+                <div class="chart-card">
+                    <div style="border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px;">
+                        <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main);" data-i18n="chart_status_title">Student Application Outcomes</h2>
+                    </div>
+                    <div id="status-donut-chart" style="min-height: 320px; display: flex; align-items: center; justify-content: center;">
+                        <div style="color: var(--text-muted);">Loading outcomes data...</div>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Bar Chart for Visa Sponsorship Distribution -->
+                <div class="chart-card">
+                    <div style="border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px;">
+                        <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main);" data-i18n="chart_visa_title">Employer Visa Sponsorship Distribution</h2>
+                    </div>
+                    <div id="visa-bar-chart" style="min-height: 320px; display: flex; align-items: center; justify-content: center;">
+                        <div style="color: var(--text-muted);">Loading visa data...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Reports Table -->
+            <div class="table-container" style="background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main);">OIA Student Placements & Employer Summary</h2>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Consolidated operational report for National Taichung University of Science and Technology.</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-secondary" onclick="window.printReport()" style="padding: 8px 16px; font-size: 0.85rem;">
+                            🖨️ <span>Print Report</span>
+                        </button>
+                        <button class="btn btn-primary" onclick="window.exportCSV()" style="padding: 8px 16px; font-size: 0.85rem;">
+                            📥 <span>Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--border); font-weight: 700; color: var(--text-muted); font-size: 0.85rem;">
+                                <th style="padding: 12px;">Metric Indicator</th>
+                                <th style="padding: 12px; text-align: right;">Total / Count</th>
+                                <th style="padding: 12px; text-align: right;">Distribution / Rate</th>
+                                <th style="padding: 12px; text-align: center;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailed-reports-tbody" style="font-size: 0.9rem; color: var(--text-main);">
+                            <!-- Dynamically filled -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student">Student</option>
+            <option value="company">Company Admin</option>
+            <option value="school" selected>School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('school');
+            if (!user) return;
+
+            document.getElementById("nav-name").textContent = user.name;
+            document.getElementById("nav-avatar").textContent = user.name.charAt(0).toUpperCase();
+
+            let statusChart = null;
+            let visaChart = null;
+
+            // Render Donut Chart
+            function renderStatusChart(hired, shortlisted, pending, rejected, fired, lang) {
+                const labels = lang === 'zh-TW' 
+                    ? ['已錄取 (Hired)', '已列入候選 (Shortlisted)', '審核中 (Pending)', '未錄取 (Rejected)', '已解僱 (Fired)']
+                    : ['Hired', 'Shortlisted', 'Pending', 'Rejected', 'Fired'];
+
+                const options = {
+                    series: [hired, shortlisted, pending, rejected, fired],
+                    chart: {
+                        type: 'donut',
+                        height: 320,
+                        fontFamily: 'Outfit, sans-serif'
+                    },
+                    labels: labels,
+                    colors: ['#10b981', '#6366f1', '#f59e0b', '#f43f5e', '#991b1b'], // success, primary, warning, danger, fired (deep crimson)
+                    legend: {
+                        position: 'bottom'
+                    },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '65%',
+                                labels: {
+                                    show: true,
+                                    total: {
+                                        show: true,
+                                        label: lang === 'zh-TW' ? '總申請量' : 'Total Apps',
+                                        fontSize: '14px',
+                                        fontWeight: 600,
+                                        formatter: function (w) {
+                                            return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (val) {
+                            return Math.round(val) + "%";
+                        }
+                    }
+                };
+
+                const container = document.getElementById('status-donut-chart');
+                container.innerHTML = '';
+                statusChart = new ApexCharts(container, options);
+                statusChart.render();
+            }
+
+            // Render Horizontal Bar Chart
+            function renderVisaChart(visaDist, lang) {
+                const categories = visaDist.map(v => v.visa);
+                const data = visaDist.map(v => v.count);
+
+                const options = {
+                    series: [{
+                        name: lang === 'zh-TW' ? '職缺數量' : 'Job Count',
+                        data: data
+                    }],
+                    chart: {
+                        type: 'bar',
+                        height: 320,
+                        fontFamily: 'Outfit, sans-serif',
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 6,
+                            horizontal: true,
+                            distributed: true,
+                            barHeight: '60%'
+                        }
+                    },
+                    colors: ['#6366f1', '#10b981', '#f59e0b', '#0f172a', '#f43f5e'],
+                    dataLabels: {
+                        enabled: true,
+                        textAnchor: 'start',
+                        style: {
+                            colors: ['#fff']
+                        },
+                        formatter: function (val) {
+                            return val;
+                        },
+                        offsetX: 10
+                    },
+                    legend: {
+                        show: false
+                    },
+                    xaxis: {
+                        categories: categories,
+                        labels: {
+                            show: true
+                        }
+                    },
+                    yaxis: {
+                        labels: {
+                            show: true,
+                            style: {
+                                fontWeight: 600
+                            }
+                        }
+                    },
+                    tooltip: {
+                        theme: 'dark'
+                    }
+                };
+
+                const container = document.getElementById('visa-bar-chart');
+                container.innerHTML = '';
+                visaChart = new ApexCharts(container, options);
+                visaChart.render();
+            }
+
+            // Load and compute stats
+            async function loadStats() {
+                const res = await window.API.getSchoolStatistics();
+                const lang = localStorage.getItem('lang') || 'en';
+
+                if (res && res.success) {
+                    const stats = res.statistics;
+
+                    const totalStudents = stats.students.total;
+                    const verifiedStudents = stats.students.verified;
+                    const verifyRate = totalStudents > 0 ? Math.round((verifiedStudents / totalStudents) * 100) : 0;
+                    
+                    document.getElementById("stat-total-students").textContent = totalStudents;
+                    document.getElementById("stat-verified-subtext").textContent = lang === 'zh-TW' 
+                        ? `${verifiedStudents} 已驗證` 
+                        : `${verifiedStudents} Verified`;
+
+                    document.getElementById("stat-verify-rate").textContent = `${verifyRate}%`;
+                    document.getElementById("stat-total-jobs").textContent = stats.jobs;
+                    document.getElementById("stat-companies-subtext").textContent = lang === 'zh-TW'
+                        ? `${stats.companies} 家合作企業`
+                        : `${stats.companies} Partner companies`;
+
+                    const totalApps = stats.applications.total;
+                    document.getElementById("stat-total-apps").textContent = totalApps;
+
+                    const appStats = stats.applications;
+                    const placementRate = totalStudents > 0 ? Math.round((appStats.hired / totalStudents) * 100) : 0;
+                    document.getElementById("stat-placement-subtext").textContent = lang === 'zh-TW'
+                        ? `媒合錄取率: ${placementRate}%`
+                        : `Placement Rate: ${placementRate}%`;
+
+                    // Render interactive ApexCharts
+                    renderStatusChart(appStats.hired, appStats.shortlisted, appStats.pending, appStats.rejected, appStats.fired || 0, lang);
+                    renderVisaChart(stats.visaDistribution, lang);
+
+                    // Render Detailed Reports Table
+                    const detailedTbody = document.getElementById("detailed-reports-tbody");
+                    
+                    const rows = [
+                        {
+                            metric: lang === 'zh-TW' ? '已註冊國際學生人數 (Registered Students)' : 'Registered International Students',
+                            value: totalStudents,
+                            rate: '100%',
+                            status: `<span class="badge badge-status status-hired">${lang === 'zh-TW' ? '活躍' : 'Active'}</span>`
+                        },
+                        {
+                            metric: lang === 'zh-TW' ? '已驗證身分學生人數 (Verified Students)' : 'Verified Students (OIA Approved)',
+                            value: verifiedStudents,
+                            rate: `${verifyRate}%`,
+                            status: `<span class="badge badge-status status-hired">${lang === 'zh-TW' ? '已驗證' : 'Verified'}</span>`
+                        },
+                        {
+                            metric: lang === 'zh-TW' ? '已審核企業夥伴 (Approved Companies)' : 'Approved Corporate Partners',
+                            value: stats.companies,
+                            rate: '-',
+                            status: `<span class="badge badge-status status-hired">${lang === 'zh-TW' ? '合作中' : 'Partnership'}</span>`
+                        },
+                        {
+                            metric: lang === 'zh-TW' ? '線上有效職缺總數 (Active Jobs)' : 'Active Job Openings',
+                            value: stats.jobs,
+                            rate: '-',
+                            status: `<span class="badge badge-status status-hired">${lang === 'zh-TW' ? '招募中' : 'Hiring'}</span>`
+                        },
+                        {
+                            metric: lang === 'zh-TW' ? '學生投遞履歷總數 (Total Applications)' : 'Total Submitted Applications',
+                            value: totalApps,
+                            rate: '100%',
+                            status: `<span class="badge badge-status status-hired">${lang === 'zh-TW' ? '已處理' : 'Processed'}</span>`
+                        },
+                        {
+                            metric: lang === 'zh-TW' ? '成功媒合錄取人數 (Hired Placements)' : 'Hired Placements (Employment)',
+                            value: appStats.hired,
+                            rate: `${placementRate}%`,
+                            status: `<span class="badge badge-status status-hired">🎉 ${lang === 'zh-TW' ? '錄取' : 'Hired'}</span>`
+                        },
+                        {
+                            metric: lang === 'zh-TW' ? '列入企業候選人數 (Shortlisted Candidates)' : 'Shortlisted Candidates',
+                            value: appStats.shortlisted,
+                            rate: totalApps > 0 ? `${Math.round((appStats.shortlisted / totalApps) * 100)}%` : '0%',
+                            status: `<span class="badge badge-status status-pending">${lang === 'zh-TW' ? '評估中' : 'Shortlisted'}</span>`
+                        },
+                        {
+                            metric: lang === 'zh-TW' ? '審核中投遞履歷 (Pending Applications)' : 'Pending Review Applications',
+                            value: appStats.pending,
+                            rate: totalApps > 0 ? `${Math.round((appStats.pending / totalApps) * 100)}%` : '0%',
+                            status: `<span class="badge badge-status status-pending">${lang === 'zh-TW' ? '審查中' : 'Pending'}</span>`
+                        },
+                        {
+                            metric: lang === 'zh-TW' ? '未錄取履歷數 (Rejected / Unsuccessful)' : 'Rejected Applications',
+                            value: appStats.rejected,
+                            rate: totalApps > 0 ? `${Math.round((appStats.rejected / totalApps) * 100)}%` : '0%',
+                            status: `<span class="badge badge-status status-pending" style="background-color: var(--danger-light); color: var(--danger);">${lang === 'zh-TW' ? '已歸檔' : 'Archived'}</span>`
+                        },
+                        {
+                            metric: lang === 'zh-TW' ? '已解僱學生人數 (Fired / Terminated)' : 'Fired Students',
+                            value: appStats.fired || 0,
+                            rate: totalApps > 0 ? `${Math.round(((appStats.fired || 0) / totalApps) * 100)}%` : '0%',
+                            status: `<span class="badge badge-status status-fired">${lang === 'zh-TW' ? '已解僱' : 'Fired'}</span>`
+                        }
+                    ];
+
+                    detailedTbody.innerHTML = rows.map(r => `
+                        <tr style="border-bottom: 1px solid var(--surface-border); transition: var(--transition);">
+                            <td style="padding: 14px 12px; font-weight: 600; color: var(--text-main);">${r.metric}</td>
+                            <td style="padding: 14px 12px; text-align: right; font-weight: 700; color: var(--primary); font-size: 1rem;">${r.value}</td>
+                            <td style="padding: 14px 12px; text-align: right; font-weight: 600; color: var(--text-muted);">${r.rate}</td>
+                            <td style="padding: 14px 12px; text-align: center;">${r.status}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    window.showToast("Failed to load statistics.", "error");
+                }
+            }
+
+            // Print function
+            window.printReport = function() {
+                window.print();
+            };
+
+            // Export to CSV function
+            window.exportCSV = function() {
+                const lang = localStorage.getItem('lang') || 'en';
+                const filename = `ntcust_unibridge_report_${Date.now()}.csv`;
+                
+                let csvContent = "data:text/csv;charset=utf-8,";
+                csvContent += lang === 'zh-TW'
+                    ? "指標名稱,統計值,佔比/比例,狀態\r\n"
+                    : "Indicator Name,Count / Value,Distribution / Rate,Status\r\n";
+                    
+                const rows = document.querySelectorAll("#detailed-reports-tbody tr");
+                rows.forEach(tr => {
+                    const cols = tr.querySelectorAll("td");
+                    const rowData = Array.from(cols).map(td => {
+                        let text = td.textContent.trim().replace(/🎉|📋|💼|🛡️|👨‍🎓/g, '').trim();
+                        return `"${text}"`;
+                    });
+                    csvContent += rowData.join(",") + "\r\n";
+                });
+                
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", filename);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            document.addEventListener('languageChanged', () => {
+                loadStats();
+            });
+
+            loadStats();
+
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "student") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockStudent = { id: 1, email: "student@demo.com", name: "Aria Wijaya", role: "student" };
+                    localStorage.setItem("user", JSON.stringify(mockStudent));
+                    window.location.href = "../student/dashboard.html";
+                } else if (target === "company") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockCompany = { id: 3, email: "company@demo.com", name: "Budi Santoso", role: "company" };
+                    localStorage.setItem("user", JSON.stringify(mockCompany));
+                    window.location.href = "../company/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

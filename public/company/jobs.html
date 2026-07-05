@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Jobs - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">C</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Company Name</div>
+                    <span class="user-role-badge" data-i18n="role_company">Company Admin</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="profile.html" class="menu-item" data-i18n="comp_profile_title">Company Profile</a></li>
+                <li><a href="jobs.html" class="menu-item active" data-i18n="comp_jobs_title">Manage Jobs</a></li>
+                <li><a href="applicants.html" class="menu-item" data-i18n="applicants_title">Applicants</a></li>
+                <li><a href="employees.html" class="menu-item" data-i18n="menu_employees">Hired Employees</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 data-i18n="comp_jobs_title">Manage Jobs</h1>
+                    <p data-i18n="comp_jobs_subtitle">Create, edit, and monitor job listings published by your company.</p>
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="window.openJobModal()" data-i18n="btn_post_job">＋ Post a Job</button>
+                </div>
+            </div>
+
+            <!-- Jobs Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="lbl_job_title">Job Title</th>
+                            <th data-i18n="lbl_location">Location</th>
+                            <th data-i18n="lbl_salary">Salary Info</th>
+                            <th data-i18n="lbl_visa_policy">Visa Support</th>
+                            <th data-i18n="th_posted_date">Date Posted</th>
+                            <th data-i18n="th_status">Status</th>
+                            <th data-i18n="th_applicants_count">Applicants</th>
+                            <th data-i18n="th_action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobs-tbody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: var(--text-muted);" data-i18n="jobs_loading">Loading jobs...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create/Edit Job Modal -->
+    <div class="modal" id="job-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title" data-i18n="modal_create_job">Create Job Post</h3>
+                <button class="modal-close" onclick="window.closeJobModal()">&times;</button>
+            </div>
+            <form id="job-form">
+                <div class="modal-body">
+                    <input type="hidden" id="job-id">
+                    
+                    <div class="form-group">
+                        <label for="job-title" data-i18n="lbl_job_title">Job Title</label>
+                        <input type="text" id="job-title" class="form-control" placeholder="Frontend Developer Intern" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location" data-i18n="lbl_location">Job Location</label>
+                            <input type="text" id="location" class="form-control" placeholder="Taichung (Hybrid)" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="salary" data-i18n="lbl_salary">Salary / Monthly Compensation</label>
+                            <input type="text" id="salary" class="form-control" placeholder="NT$ 30,000 / month" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="visa-status" data-i18n="lbl_visa_policy">Visa Sponsorship Policy</label>
+                        <select id="visa-status" class="form-control" required style="cursor: pointer;">
+                            <option value="Work Permit Sponsorship" data-i18n="policy_sp_work">Work Permit Sponsorship (Willing to sponsor)</option>
+                            <option value="Student Work Permit Friendly" data-i18n="policy_student_work">Student Work Permit Friendly (Internships/Part-time)</option>
+                            <option value="No Sponsorship Required" data-i18n="policy_no_sp">No Sponsorship Required / Already has work rights</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="job-type" data-i18n="lbl_job_type">Job Type</label>
+                        <select id="job-type" class="form-control" required style="cursor: pointer;">
+                            <option value="Full-time" data-i18n="opt_full_time">Full-time</option>
+                            <option value="Internship" data-i18n="opt_internship">Internship</option>
+                            <option value="Part-time" data-i18n="opt_part_time">Part-time</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="language-requirement" data-i18n="lbl_lang_req">Language Requirement</label>
+                        <select id="language-requirement" class="form-control" required style="cursor: pointer;">
+                            <option value="English & Mandarin" data-i18n="lang_both">English & Mandarin</option>
+                            <option value="English Only" data-i18n="lang_english">English Only</option>
+                            <option value="Mandarin Only" data-i18n="lang_mandarin">Mandarin Only</option>
+                            <option value="No Requirement" data-i18n="lang_none" selected>No Requirement</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description" data-i18n="lbl_job_desc">Job Description & Requirements</label>
+                        <textarea id="description" class="form-control" rows="8" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="window.closeJobModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submit-job-btn">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student">Student</option>
+            <option value="company" selected>Company Admin</option>
+            <option value="school">School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('company');
+            if (!user) return;
+
+            document.getElementById("nav-name").textContent = user.company_name || user.name;
+            document.getElementById("nav-avatar").textContent = (user.company_name || user.name).charAt(0).toUpperCase();
+
+            let companyJobs = [];
+
+            // Muat daftar lowongan kerja milik perusahaan ini
+            async function loadJobs() {
+                const res = await window.API.getMyJobs();
+                const tbody = document.getElementById("jobs-tbody");
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                if (res && res.success) {
+                    companyJobs = res.jobs;
+                    if (companyJobs.length === 0) {
+                        const noJobsMsg = window.TRANSLATIONS[currentLang]?.no_company_jobs || "No jobs posted yet.";
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    ${noJobsMsg}
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        const editTxt = window.TRANSLATIONS[currentLang]?.btn_edit || "Edit";
+                        const deleteTxt = window.TRANSLATIONS[currentLang]?.btn_delete || "Delete";
+                        const appCountSuffix = currentLang === 'zh-TW' ? ' 人申請' : ' Applicants';
+
+                        tbody.innerHTML = companyJobs.map(job => {
+                            const dateFormatted = new Date(job.posted_date).toLocaleDateString(currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric'
+                            });
+
+                            // Localize job type
+                            let jobTypeLabel = job.job_type || 'Full-time';
+                            if (currentLang === 'zh-TW') {
+                                if (jobTypeLabel === 'Full-time') jobTypeLabel = '全職';
+                                else if (jobTypeLabel === 'Internship') jobTypeLabel = '實習';
+                                else if (jobTypeLabel === 'Part-time') jobTypeLabel = '兼職';
+                            }
+
+                            // Localize language requirement
+                            let langLabel = job.language_requirement || 'No Requirement';
+                            if (currentLang === 'zh-TW') {
+                                if (langLabel === 'English & Mandarin') langLabel = '華語與英文';
+                                else if (langLabel === 'English Only') langLabel = '僅限英文';
+                                else if (langLabel === 'Mandarin Only') langLabel = '僅限華語';
+                                else langLabel = '無特定語言要求';
+                            }
+
+                            const statusLabel = job.status === 'closed'
+                                ? (window.TRANSLATIONS[currentLang]?.status_closed || "Closed")
+                                : (window.TRANSLATIONS[currentLang]?.status_active || "Active");
+                            const statusClass = job.status === 'closed' ? 'status-fired' : 'status-hired';
+
+                            const closeJobTxt = window.TRANSLATIONS[currentLang]?.btn_close_job || "Close";
+                            const reopenJobTxt = window.TRANSLATIONS[currentLang]?.btn_reopen_job || "Reopen";
+
+                            const toggleBtnHtml = job.status === 'closed'
+                                ? `<button class="btn btn-success" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.toggleJobStatus(${job.id}, 'active')">${reopenJobTxt}</button>`
+                                : `<button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-color: var(--warning); color: var(--warning); border-style: solid; border-width: 1px;" onclick="window.toggleJobStatus(${job.id}, 'closed')">${closeJobTxt}</button>`;
+
+                            return `
+                                <tr>
+                                    <td>
+                                        <strong>${job.title}</strong>
+                                        <span class="badge badge-status status-shortlisted" style="font-size:0.7rem; padding: 2px 6px; margin-left: 6px; font-weight:600; display:inline-block; vertical-align:middle;">${jobTypeLabel}</span>
+                                        <span class="badge badge-visa" style="background-color: var(--success-light); color: var(--success); border-color: var(--success-light); font-size:0.7rem; padding: 2px 6px; margin-left: 6px; font-weight:600; display:inline-block; vertical-align:middle;">🗣️ ${langLabel}</span>
+                                    </td>
+                                    <td>${job.location}</td>
+                                    <td>${job.salary}</td>
+                                    <td><span class="badge badge-visa">${job.visa_status}</span></td>
+                                    <td>${dateFormatted}</td>
+                                    <td>
+                                        <span class="badge badge-status ${statusClass}">${statusLabel}</span>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <a href="applicants.html" class="badge badge-status status-shortlisted" style="font-size:0.85rem; padding: 4px 10px;">
+                                            ${job.applicants_count}${appCountSuffix}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons" style="display: flex; gap: 5px;">
+                                            <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.openJobModal(${job.id})">${editTxt}</button>
+                                            ${toggleBtnHtml}
+                                            <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.deleteJob(${job.id})">${deleteTxt}</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: var(--text-danger); padding: 30px;">
+                                Failed to fetch jobs.
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            // Fungsi membuka modal (Buat / Edit)
+            window.openJobModal = function(id = null) {
+                const modal = document.getElementById("job-modal");
+                const form = document.getElementById("job-form");
+                const modalTitle = document.getElementById("modal-title");
+                const submitBtn = document.getElementById("submit-job-btn");
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                form.reset();
+                document.getElementById("job-id").value = "";
+
+                if (id) {
+                    const headerTxt = window.TRANSLATIONS[currentLang]?.modal_edit_job || "Edit Job Post";
+                    const submitTxt = window.TRANSLATIONS[currentLang]?.btn_save || "Save Changes";
+                    
+                    modalTitle.textContent = headerTxt;
+                    submitBtn.textContent = submitTxt;
+                    
+                    const job = companyJobs.find(j => j.id === id);
+                    if (job) {
+                        document.getElementById("job-id").value = job.id;
+                        document.getElementById("job-title").value = job.title;
+                        document.getElementById("location").value = job.location;
+                        document.getElementById("salary").value = job.salary;
+                        document.getElementById("visa-status").value = job.visa_status;
+                        document.getElementById("job-type").value = job.job_type || 'Full-time';
+                        document.getElementById("language-requirement").value = job.language_requirement || 'No Requirement';
+                        document.getElementById("description").value = job.description;
+                    }
+                } else {
+                    const headerTxt = window.TRANSLATIONS[currentLang]?.modal_create_job || "Create Job Post";
+                    const submitTxt = window.TRANSLATIONS[currentLang]?.btn_post_job || "Post Job";
+                    
+                    modalTitle.textContent = headerTxt;
+                    submitBtn.textContent = submitTxt;
+                }
+
+                modal.classList.add("active");
+            };
+
+            window.closeJobModal = function() {
+                document.getElementById("job-modal").classList.remove("active");
+            };
+
+            // Submit Form Pekerjaan
+            document.getElementById("job-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const jobId = document.getElementById("job-id").value;
+                const jobData = {
+                    title: document.getElementById("job-title").value,
+                    location: document.getElementById("location").value,
+                    salary: document.getElementById("salary").value,
+                    visaStatus: document.getElementById("visa-status").value,
+                    jobType: document.getElementById("job-type").value,
+                    languageRequirement: document.getElementById("language-requirement").value,
+                    description: document.getElementById("description").value
+                };
+
+                let res;
+                if (jobId) {
+                    res = await window.API.updateJob(jobId, jobData);
+                } else {
+                    res = await window.API.createJob(jobData);
+                }
+
+                if (res && res.success) {
+                    window.showToast("Job listing saved successfully!", "success");
+                    window.closeJobModal();
+                    loadJobs();
+                } else {
+                    window.showToast(res?.message || "Failed to save job listing.", "error");
+                }
+            });
+
+            window.toggleJobStatus = async function(id, status) {
+                const res = await window.API.updateJobStatus(id, status);
+                if (res && res.success) {
+                    window.showToast("Job status updated successfully!", "success");
+                    loadJobs();
+                } else {
+                    window.showToast(res?.message || "Failed to update job status.", "error");
+                }
+            };
+
+            window.deleteJob = async function(id) {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const confirmMsg = currentLang === 'zh-TW' ? '您確定要永久刪除此職缺嗎？' : 'Are you sure you want to permanently delete this job listing?';
+                
+                if (confirm(confirmMsg)) {
+                    const res = await window.API.deleteJob(id);
+                    if (res && res.success) {
+                        window.showToast("Job listing deleted successfully.", "success");
+                        loadJobs();
+                    } else {
+                        window.showToast(res?.message || "Failed to delete job.", "error");
+                    }
+                }
+            };
+
+            document.addEventListener('languageChanged', () => {
+                loadJobs();
+            });
+
+            loadJobs();
+
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "student") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockStudent = { id: 1, email: "student@demo.com", name: "Aria Wijaya", role: "student" };
+                    localStorage.setItem("user", JSON.stringify(mockStudent));
+                    window.location.href = "../student/dashboard.html";
+                } else if (target === "school") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockSchool = { id: 2, email: "school@demo.com", name: "Dr. Sarah Adams", role: "school" };
+                    localStorage.setItem("user", JSON.stringify(mockSchool));
+                    window.location.href = "../school/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

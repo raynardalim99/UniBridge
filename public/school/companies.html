@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Companies - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">A</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Admin Name</div>
+                    <span class="user-role-badge" data-i18n="role_school">School Admin</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="students.html" class="menu-item" data-i18n="manage_students_title">Manage Students</a></li>
+                <li><a href="companies.html" class="menu-item active" data-i18n="manage_companies_title">Manage Companies</a></li>
+                <li><a href="statistics.html" class="menu-item" data-i18n="stats_title">Statistics</a></li>
+                <li><a href="fired.html" class="menu-item" data-i18n="fired_students_title">Fired Records</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 data-i18n="manage_companies_title">Manage Partner Companies</h1>
+                    <p data-i18n="manage_companies_subtitle">Monitor registered employers and manage cooperation status.</p>
+                </div>
+            </div>
+
+            <!-- Companies List Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="lbl_comp_name">Company Name</th>
+                            <th data-i18n="th_contact_hr">HR Contact</th>
+                            <th data-i18n="th_contact_email">Contact Email</th>
+                            <th data-i18n="th_web">Official Website</th>
+                            <th data-i18n="th_status_acc">Account Status</th>
+                            <th data-i18n="th_action">Moderation Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companies-tbody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted);" data-i18n="jobs_loading">Loading companies...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Company Jobs Modal -->
+    <div class="modal" id="jobs-modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="jobs-modal-title">Company Jobs</h3>
+                <button class="modal-close" id="jobs-modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body" style="padding-top: 15px;">
+                <div class="table-container" style="box-shadow: none; border: 1px solid var(--border); border-radius: var(--radius-sm); max-height: 400px; overflow-y: auto; margin-bottom: 0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="lbl_job_title">Job Title</th>
+                                <th data-i18n="lbl_location">Location</th>
+                                <th data-i18n="lbl_salary">Salary Info</th>
+                                <th data-i18n="lbl_visa_policy">Visa Support</th>
+                                <th data-i18n="th_posted_date">Date Posted</th>
+                                <th data-i18n="th_status">Status</th>
+                                <th data-i18n="th_applicants_count">Applicants</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jobs-tbody">
+                            <!-- Dynamically loaded -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="jobs-modal-close-footer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student">Student</option>
+            <option value="company">Company Admin</option>
+            <option value="school" selected>School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('school');
+            if (!user) return;
+
+            document.getElementById("nav-name").textContent = user.name;
+            document.getElementById("nav-avatar").textContent = user.name.charAt(0).toUpperCase();
+
+            // Load data perusahaan mitra
+            async function loadCompanies() {
+                const res = await window.API.getSchoolCompanies();
+                const tbody = document.getElementById("companies-tbody");
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                if (res && res.success) {
+                    const companies = res.companies;
+                    if (companies.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                    No partner companies registered yet.
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        const activeLabel = currentLang === 'zh-TW' ? '合作中' : 'Active Partner';
+                        const pendingLabel = currentLang === 'zh-TW' ? '待審核' : 'Pending Approval';
+                        const visitWebLabel = currentLang === 'zh-TW' ? '造訪官網 ↗' : 'Visit Website ↗';
+                        const blockBtnTxt = window.TRANSLATIONS[currentLang]?.btn_block_partner || 'Block Partner';
+                        const approveBtnTxt = currentLang === 'zh-TW' ? '✓ 核准' : '✓ Approve';
+                        
+                        tbody.innerHTML = companies.map(comp => {
+                            const statusBadge = comp.approved 
+                                ? `<span class="badge badge-status status-hired">${activeLabel}</span>`
+                                : `<span class="badge badge-status status-pending">${pendingLabel}</span>`;
+                                
+                            const approveButton = !comp.approved
+                                ? `<button class="btn btn-success" style="padding: 4px 8px; font-size: 0.75rem; margin-right: 5px;" onclick="window.approveCompany(${comp.id})">
+                                       ${approveBtnTxt}
+                                   </button>`
+                                : '';
+
+                            const viewJobsBtn = comp.approved
+                                ? `<button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.7rem; margin-top: 6px; display: block;" onclick="window.viewCompanyJobs(${comp.id}, '${comp.company_name.replace(/'/g, "\\'")}')" data-i18n="btn_view_jobs">
+                                       💼 View Jobs
+                                   </button>`
+                                : '';
+                                
+                            return `
+                                <tr>
+                                    <td>
+                                        <strong>${comp.company_name}</strong>
+                                        ${viewJobsBtn}
+                                    </td>
+                                    <td>${comp.name} (${comp.position || 'Recruiter'})</td>
+                                    <td>
+                                        ${comp.email}
+                                        ${comp.phone ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">📞 ${comp.phone}</div>` : ''}
+                                    </td>
+                                    <td>
+                                        ${comp.website ? `
+                                            <a href="${comp.website}" target="_blank" style="color: var(--primary); font-weight: 600;">
+                                                ${visitWebLabel}
+                                            </a>
+                                        ` : `
+                                            <span style="color: var(--text-muted); font-style: italic;">-</span>
+                                        `}
+                                    </td>
+                                    <td>${statusBadge}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            ${approveButton}
+                                            <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.blockCompany(${comp.id})">
+                                                ${blockBtnTxt}
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-danger); padding: 30px;">
+                                Failed to fetch companies list.
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            window.blockCompany = async function(id) {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const confirmMsg = currentLang === 'zh-TW' ? 
+                    '確定要永久刪除此企業帳號嗎？此操作將會刪除該企業的所有職缺與求職申請。' : 
+                    'Are you sure you want to permanently delete this company account? This action will remove all their job posts and related applications.';
+                
+                if (confirm(confirmMsg)) {
+                    const res = await window.API.deleteCompany(id);
+                    if (res && res.success) {
+                        const toastMsg = currentLang === 'zh-TW' ? "企業帳號已成功刪除。" : "Company account deleted successfully.";
+                        window.showToast(toastMsg, "success");
+                        loadCompanies();
+                    } else {
+                        window.showToast(res?.message || "Failed to delete company.", "error");
+                    }
+                }
+            };
+
+            window.approveCompany = async function(id) {
+                const res = await window.API.approveCompany(id, true);
+                if (res && res.success) {
+                    window.showToast("Company approved successfully.", "success");
+                    loadCompanies();
+                } else {
+                    window.showToast(res?.message || "Failed to approve company.", "error");
+                }
+            };
+
+            // Modal Elements for viewing company jobs
+            const jobsModal = document.getElementById("jobs-modal");
+            const jobsModalTitle = document.getElementById("jobs-modal-title");
+            const jobsTbody = document.getElementById("jobs-tbody");
+            const closeBtn = document.getElementById("jobs-modal-close-btn");
+            const closeFooter = document.getElementById("jobs-modal-close-footer");
+
+            window.viewCompanyJobs = async function(id, name) {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                jobsModalTitle.textContent = currentLang === 'zh-TW' ? `${name} 的職缺列表` : `Jobs posted by ${name}`;
+                jobsTbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading...</td></tr>`;
+                jobsModal.classList.add("active");
+
+                const res = await window.API.getCompanyJobsForAdmin(id);
+                if (res && res.success) {
+                    const jobs = res.jobs;
+                    if (jobs.length === 0) {
+                        jobsTbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 20px;">${currentLang === 'zh-TW' ? '該企業目前尚未發布任何職缺。' : 'No jobs posted by this company yet.'}</td></tr>`;
+                    } else {
+                        jobsTbody.innerHTML = jobs.map(job => {
+                            const dateFormatted = new Date(job.posted_date).toLocaleDateString(currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric'
+                            });
+                            
+                            // Localize job type
+                            let jobTypeLabel = job.job_type || 'Full-time';
+                            if (currentLang === 'zh-TW') {
+                                if (jobTypeLabel === 'Full-time') jobTypeLabel = '全職';
+                                else if (jobTypeLabel === 'Internship') jobTypeLabel = '實習';
+                                else if (jobTypeLabel === 'Part-time') jobTypeLabel = '兼職';
+                            }
+
+                            // Localize language requirement
+                            let langLabel = job.language_requirement || 'No Requirement';
+                            if (currentLang === 'zh-TW') {
+                                if (langLabel === 'English & Mandarin') langLabel = '華語與英文';
+                                else if (langLabel === 'English Only') langLabel = '僅限英文';
+                                else if (langLabel === 'Mandarin Only') langLabel = '僅限華語';
+                                else langLabel = '無特定語言要求';
+                            }
+                            
+                            const statusLabel = job.status === 'closed'
+                                ? (window.TRANSLATIONS[currentLang]?.status_closed || "Closed")
+                                : (window.TRANSLATIONS[currentLang]?.status_active || "Active");
+                            const statusClass = job.status === 'closed' ? 'status-fired' : 'status-hired';
+
+                            return `
+                                <tr>
+                                    <td>
+                                        <strong>${job.title}</strong>
+                                        <span class="badge badge-status status-shortlisted" style="font-size:0.7rem; padding: 2px 6px; margin-left: 6px; font-weight:600; display:inline-block; vertical-align:middle;">${jobTypeLabel}</span>
+                                        <span class="badge badge-visa" style="background-color: var(--success-light); color: var(--success); border-color: var(--success-light); font-size:0.7rem; padding: 2px 6px; margin-left: 6px; font-weight:600; display:inline-block; vertical-align:middle;">🗣️ ${langLabel}</span>
+                                    </td>
+                                    <td>${job.location}</td>
+                                    <td>${job.salary}</td>
+                                    <td><span class="badge badge-visa">${job.visa_status}</span></td>
+                                    <td>${dateFormatted}</td>
+                                    <td><span class="badge badge-status ${statusClass}">${statusLabel}</span></td>
+                                    <td style="text-align: center;">
+                                        <span class="badge badge-status status-shortlisted" style="font-size:0.85rem; padding: 4px 10px;">
+                                            ${job.applicants_count}
+                                        </span>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                } else {
+                    jobsTbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-danger); padding: 20px;">Failed to fetch jobs.</td></tr>`;
+                }
+            };
+
+            const closeJobsModal = () => {
+                jobsModal.classList.remove("active");
+            };
+            closeBtn.addEventListener("click", closeJobsModal);
+            closeFooter.addEventListener("click", closeJobsModal);
+
+            document.addEventListener('languageChanged', () => {
+                loadCompanies();
+                if (jobsModal.classList.contains("active")) {
+                    // Update translations if modal is active
+                    window.localizePage();
+                }
+            });
+
+            loadCompanies();
+
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "student") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockStudent = { id: 1, email: "student@demo.com", name: "Aria Wijaya", role: "student" };
+                    localStorage.setItem("user", JSON.stringify(mockStudent));
+                    window.location.href = "../student/dashboard.html";
+                } else if (target === "company") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockCompany = { id: 3, email: "company@demo.com", name: "Budi Santoso", role: "company" };
+                    localStorage.setItem("user", JSON.stringify(mockCompany));
+                    window.location.href = "../company/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

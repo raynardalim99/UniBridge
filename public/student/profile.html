@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">S</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Student Name</div>
+                    <span class="user-role-badge" data-i18n="role_student">Student</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="profile.html" class="menu-item active" data-i18n="profile_title">My Profile</a></li>
+                <li><a href="jobs.html" class="menu-item" data-i18n="jobs_title">Find Jobs</a></li>
+                <li><a href="applications.html" class="menu-item" data-i18n="metric_total_apps">My Applications</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 data-i18n="profile_title">My Profile</h1>
+                    <p data-i18n="profile_subtitle">Complete your academic and immigration details to be verified by school and attract companies.</p>
+                </div>
+            </div>
+
+            <!-- Profile Form Card -->
+            <div class="auth-card" style="max-width: 100%; width: 100%; box-shadow: var(--shadow-sm);">
+                <form id="profile-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name" data-i18n="lbl_fullname">Full Name</label>
+                            <input type="text" id="name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone" data-i18n="lbl_phone">Phone Number</label>
+                            <input type="tel" id="phone" class="form-control" placeholder="+886 912 345 678" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group" style="width: 100%;">
+                            <label for="email" data-i18n="lbl_email">Email Address</label>
+                            <input type="email" id="email" class="form-control" readonly style="background-color: var(--background); cursor: not-allowed; width: 100%;">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="university" data-i18n="lbl_university">University / School</label>
+                            <input type="text" id="university" class="form-control" data-i18n="placeholder_uni" placeholder="National Taichung University of Science and Technology (NTCUST)">
+                        </div>
+                        <div class="form-group">
+                            <label for="major" data-i18n="lbl_major">Major</label>
+                            <input type="text" id="major" class="form-control" placeholder="Computer Science">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="visa-type" data-i18n="lbl_visa">Current Visa Type</label>
+                            <select id="visa-type" class="form-control" style="cursor: pointer;">
+                                <option value="Resident Visa (Student)" data-i18n="visa_resident">Resident Visa (Student)</option>
+                                <option value="Visitor Visa (Study)" data-i18n="visa_visitor">Visitor Visa (Study)</option>
+                                <option value="Student Work Permit" data-i18n="visa_work_permit">Student Work Permit</option>
+                                <option value="Post-Graduation ARC" data-i18n="visa_post_grad">Post-Graduation ARC (Job Seeking)</option>
+                                <option value="Other" data-i18n="visa_other">Other / None</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="graduation-date" data-i18n="lbl_grad">Graduation Date (Estimated)</label>
+                            <input type="date" id="graduation-date" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cv-url" data-i18n="lbl_cv">Resume / CV URL</label>
+                        <input type="url" id="cv-url" class="form-control" placeholder="https://drive.google.com/file/d/your-resume-link">
+                        <span style="font-size: 0.75rem; color: var(--text-muted);" data-i18n="lbl_cv_help">Provide a public Google Drive or Dropbox link. Ensure permissions are set to viewer.</span>
+                        <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="lbl_upload_file">Or upload a file:</span>
+                            <input type="file" id="cv-file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" style="font-size: 0.85rem;">
+                            <span id="cv-upload-status" style="font-size: 0.85rem; font-weight: bold; color: var(--primary);"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="work-permit-url" data-i18n="lbl_work_permit_url">Work Permit URL</label>
+                        <input type="url" id="work-permit-url" class="form-control" placeholder="https://drive.google.com/file/d/your-work-permit-link">
+                        <span style="font-size: 0.75rem; color: var(--text-muted);" data-i18n="lbl_wp_help">Provide a public Work Permit document link. Ensure permissions are set to viewer.</span>
+                        <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="lbl_upload_file">Or upload a file:</span>
+                            <input type="file" id="work-permit-file" accept=".pdf,.png,.jpg,.jpeg" style="font-size: 0.85rem;">
+                            <span id="work-permit-upload-status" style="font-size: 0.85rem; font-weight: bold; color: var(--primary);"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="student-card" data-i18n="lbl_student_card">Student ID / Enrollment Proof URL</label>
+                        <input type="url" id="student-card" class="form-control" placeholder="https://drive.google.com/file/d/your-student-card-link" required>
+                        <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="lbl_upload_file">Or upload a file:</span>
+                            <input type="file" id="student-card-file" accept=".pdf,.png,.jpg,.jpeg" style="font-size: 0.85rem;">
+                            <span id="student-card-upload-status" style="font-size: 0.85rem; font-weight: bold; color: var(--primary);"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="skills" data-i18n="lbl_skills">Skills (comma separated)</label>
+                        <input type="text" id="skills" class="form-control" placeholder="HTML, CSS, JavaScript">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bio" data-i18n="lbl_bio">Short Bio / About Me</label>
+                        <textarea id="bio" class="form-control" rows="4"></textarea>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px;">
+                        <button type="button" class="btn btn-secondary" onclick="location.reload();">Reset</button>
+                        <button type="submit" class="btn btn-primary" style="padding: 10px 24px;" data-i18n="btn_save">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student" selected>Student</option>
+            <option value="company">Company Admin</option>
+            <option value="school">School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('student');
+            if (!user) return;
+
+            // File Upload Elements
+            const cvFileInput = document.getElementById("cv-file");
+            const cvUrlInput = document.getElementById("cv-url");
+            const cvUploadStatus = document.getElementById("cv-upload-status");
+
+            const workPermitFileInput = document.getElementById("work-permit-file");
+            const workPermitUrlInput = document.getElementById("work-permit-url");
+            const workPermitUploadStatus = document.getElementById("work-permit-upload-status");
+
+            const studentCardFileInput = document.getElementById("student-card-file");
+            const studentCardUrlInput = document.getElementById("student-card");
+            const studentCardUploadStatus = document.getElementById("student-card-upload-status");
+
+            // Event handler CV File Upload
+            cvFileInput.addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const currentLang = localStorage.getItem('lang') || 'en';
+                cvUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_uploading || "Uploading...";
+                cvUploadStatus.style.color = "var(--primary)";
+
+                const res = await window.API.uploadFile(file);
+                if (res && res.success) {
+                    cvUrlInput.value = window.API.getOrigin() + res.fileUrl;
+                    cvUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_upload_success || "Upload success!";
+                    cvUploadStatus.style.color = "green";
+                } else {
+                    cvUploadStatus.textContent = (res && res.message) || (window.TRANSLATIONS[currentLang]?.lbl_upload_failed || "Upload failed.");
+                    cvUploadStatus.style.color = "red";
+                }
+            });
+
+            // Event handler Student ID File Upload
+            studentCardFileInput.addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const currentLang = localStorage.getItem('lang') || 'en';
+                studentCardUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_uploading || "Uploading...";
+                studentCardUploadStatus.style.color = "var(--primary)";
+
+                const res = await window.API.uploadFile(file);
+                if (res && res.success) {
+                    studentCardUrlInput.value = window.API.getOrigin() + res.fileUrl;
+                    studentCardUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_upload_success || "Upload success!";
+                    studentCardUploadStatus.style.color = "green";
+                } else {
+                    studentCardUploadStatus.textContent = (res && res.message) || (window.TRANSLATIONS[currentLang]?.lbl_upload_failed || "Upload failed.");
+                    studentCardUploadStatus.style.color = "red";
+                }
+            });
+
+            // Event handler Work Permit File Upload
+            workPermitFileInput.addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const currentLang = localStorage.getItem('lang') || 'en';
+                workPermitUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_uploading || "Uploading...";
+                workPermitUploadStatus.style.color = "var(--primary)";
+
+                const res = await window.API.uploadFile(file);
+                if (res && res.success) {
+                    workPermitUrlInput.value = window.API.getOrigin() + res.fileUrl;
+                    workPermitUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_upload_success || "Upload success!";
+                    workPermitUploadStatus.style.color = "green";
+                } else {
+                    workPermitUploadStatus.textContent = (res && res.message) || (window.TRANSLATIONS[currentLang]?.lbl_upload_failed || "Upload failed.");
+                    workPermitUploadStatus.style.color = "red";
+                }
+            });
+
+            // Ambil data detail profil dari server
+            const res = await window.API.getMe();
+            if (res && res.success) {
+                const currentUser = res.user;
+
+                // Set UI sidebar info
+                document.getElementById("nav-name").textContent = currentUser.name;
+                document.getElementById("nav-avatar").textContent = currentUser.name.charAt(0).toUpperCase();
+
+                // Isi input form dengan data profil saat ini
+                document.getElementById("name").value = currentUser.name || "";
+                document.getElementById("email").value = currentUser.email || "";
+                document.getElementById("phone").value = currentUser.phone || "";
+                document.getElementById("university").value = currentUser.university || "";
+                document.getElementById("major").value = currentUser.major || "";
+                document.getElementById("visa-type").value = currentUser.visa_type || "Resident Visa (Student)";
+                document.getElementById("skills").value = currentUser.skills || "";
+                document.getElementById("bio").value = currentUser.bio || "";
+                document.getElementById("cv-url").value = currentUser.cv_url || "";
+                document.getElementById("work-permit-url").value = currentUser.work_permit_url || "";
+                document.getElementById("student-card").value = currentUser.student_card_url || "";
+                
+                if (currentUser.graduation_date) {
+                    const dateObj = new Date(currentUser.graduation_date);
+                    const formattedDate = dateObj.toISOString().split('T')[0];
+                    document.getElementById("graduation-date").value = formattedDate;
+                }
+            } else {
+                window.showToast("Failed to fetch profile.", "error");
+            }
+
+            // Submit Form Update Profil
+            const form = document.getElementById("profile-form");
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const profileData = {
+                    name: document.getElementById("name").value,
+                    university: document.getElementById("university").value,
+                    major: document.getElementById("major").value,
+                    visaType: document.getElementById("visa-type").value,
+                    graduationDate: document.getElementById("graduation-date").value || null,
+                    cvUrl: document.getElementById("cv-url").value,
+                    workPermitUrl: document.getElementById("work-permit-url").value,
+                    studentCardUrl: document.getElementById("student-card").value,
+                    skills: document.getElementById("skills").value,
+                    bio: document.getElementById("bio").value,
+                    phone: document.getElementById("phone").value
+                };
+
+                const updateRes = await window.API.updateStudentProfile(profileData);
+                const currentLang = localStorage.getItem('lang') || 'en';
+                
+                if (updateRes && updateRes.success) {
+                    const msg = window.TRANSLATIONS[currentLang]?.profile_success || "Profile updated successfully!";
+                    window.showToast(msg, "success");
+                    
+                    // Update nama lokal
+                    const localUser = JSON.parse(localStorage.getItem('user'));
+                    localUser.name = profileData.name;
+                    localStorage.setItem('user', JSON.stringify(localUser));
+                    document.getElementById("nav-name").textContent = profileData.name;
+
+                    // Redirect back to dashboard
+                    setTimeout(() => {
+                        window.location.href = "dashboard.html";
+                    }, 1200);
+                } else {
+                    window.showToast(updateRes?.message || "Failed to update profile.", "error");
+                }
+            });
+
+            // Aksi Logout
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            // Demo switcher logic
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "company") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockCompany = { id: 3, email: "company@demo.com", name: "Budi Santoso", role: "company" };
+                    localStorage.setItem("user", JSON.stringify(mockCompany));
+                    window.location.href = "../company/dashboard.html";
+                } else if (target === "school") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockSchool = { id: 2, email: "school@demo.com", name: "Dr. Sarah Adams", role: "school" };
+                    localStorage.setItem("user", JSON.stringify(mockSchool));
+                    window.location.href = "../school/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

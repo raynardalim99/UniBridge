@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - UniBridge</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <a href="index.html">UniBridge</a>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link" data-i18n="nav_home">Home</a>
+            <a href="login.html" class="btn btn-secondary" data-i18n="nav_login">Login</a>
+        </div>
+    </nav>
+
+    <!-- Auth Container -->
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 600px;">
+            <div class="auth-header">
+                <h2 data-i18n="reg_title">Create New Account</h2>
+                <p data-i18n="reg_subtitle">Join the UniBridge network to start connecting.</p>
+            </div>
+
+            <form id="register-form">
+                <!-- Data Akun Utama -->
+                <div class="form-group">
+                    <label for="name" data-i18n="lbl_fullname">Full Name</label>
+                    <input type="text" id="name" class="form-control" placeholder="Aria Wijaya" required>
+                </div>
+                <div class="form-group">
+                    <label for="email" data-i18n="lbl_email">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="name@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password" data-i18n="lbl_password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role" data-i18n="lbl_role">Register As</label>
+                    <select id="role" class="form-control" required style="cursor: pointer;">
+                        <option value="student" data-i18n="opt_student">International Student</option>
+                        <option value="company" data-i18n="opt_company">Company Representative</option>
+                    </select>
+                </div>
+
+                <!-- Form Dinamis Khusus Mahasiswa (Student) -->
+                <div id="student-fields" class="dynamic-fields">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="university" data-i18n="lbl_university">University / School</label>
+                            <input type="text" id="university" class="form-control" data-i18n="placeholder_uni" placeholder="National Taichung University of Science and Technology (NTCUST)" value="National Taichung University of Science and Technology (NTCUST)">
+                        </div>
+                        <div class="form-group">
+                            <label for="major" data-i18n="lbl_major">Major</label>
+                            <input type="text" id="major" class="form-control" placeholder="Computer Science">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="visa-type" data-i18n="lbl_visa">Current Visa Type</label>
+                            <select id="visa-type" class="form-control" style="cursor: pointer;">
+                                <option value="Resident Visa (Student)" data-i18n="visa_resident">Resident Visa (Student)</option>
+                                <option value="Visitor Visa (Study)" data-i18n="visa_visitor">Visitor Visa (Study)</option>
+                                <option value="Student Work Permit" data-i18n="visa_work_permit">Student Work Permit</option>
+                                <option value="Post-Graduation ARC" data-i18n="visa_post_grad">Post-Graduation ARC (Job Seeking)</option>
+                                <option value="Other" data-i18n="visa_other">Other / None</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="graduation-date" data-i18n="lbl_grad">Graduation Date (Estimated)</label>
+                            <input type="date" id="graduation-date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-row" style="margin-top: 15px;">
+                        <div class="form-group" style="width: 100%;">
+                            <label for="student-phone" data-i18n="lbl_phone">Phone Number</label>
+                            <input type="tel" id="student-phone" class="form-control" placeholder="+886 912 345 678" required>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="student-card" data-i18n="lbl_student_card">Student ID / Enrollment Proof URL</label>
+                        <input type="url" id="student-card" class="form-control" placeholder="https://drive.google.com/... (Google Drive link)" required>
+                        <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="lbl_upload_file">Or upload a file:</span>
+                            <input type="file" id="student-card-file" accept=".pdf,.png,.jpg,.jpeg" style="font-size: 0.85rem;">
+                            <span id="student-card-upload-status" style="font-size: 0.85rem; font-weight: bold; color: var(--primary);"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="company-fields" class="dynamic-fields" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="company-name" data-i18n="lbl_comp_name">Company Name</label>
+                            <input type="text" id="company-name" class="form-control" placeholder="TechCorp Ltd">
+                        </div>
+                        <div class="form-group">
+                            <label for="position" data-i18n="lbl_position">Your Position / Title</label>
+                            <input type="text" id="position" class="form-control" placeholder="Recruitment Lead">
+                        </div>
+                    </div>
+                    <div class="form-row" style="margin-top: 15px;">
+                        <div class="form-group">
+                            <label for="company-phone" data-i18n="lbl_phone">Phone Number</label>
+                            <input type="tel" id="company-phone" class="form-control" placeholder="04-2219-5678">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-industry" data-i18n="lbl_industry">Company Industry / College</label>
+                            <select id="register-industry" class="form-control" style="cursor: pointer;">
+                                <option value="" data-i18n="opt_select_industry">Select Industry / College</option>
+                                <option value="Business & Finance" data-i18n="ind_business">Business & Finance</option>
+                                <option value="Art & Design" data-i18n="ind_design">Art & Design</option>
+                                <option value="Technology & Logistics" data-i18n="ind_info_dist">Technology & Logistics</option>
+                                <option value="Intelligent Industry & AI" data-i18n="ind_smart_industry">Intelligent Industry & AI</option>
+                                <option value="Languages & Education" data-i18n="ind_languages">Languages & Education</option>
+                                <option value="Healthcare & Nursing" data-i18n="ind_nursing_health">Healthcare & Nursing</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="width: 100%; margin-top: 15px; padding: 12px;" data-i18n="btn_register">Register Now</button>
+            </form>
+
+            <div class="auth-footer">
+                <span data-i18n="reg_footer">Already have an account?</span> <a href="login.html" data-i18n="link_login">Sign in here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("register-form");
+            const roleSelect = document.getElementById("role");
+            const studentFields = document.getElementById("student-fields");
+            const companyFields = document.getElementById("company-fields");
+            const studentCardFileInput = document.getElementById("student-card-file");
+            const studentCardUrlInput = document.getElementById("student-card");
+            const studentCardStatus = document.getElementById("student-card-upload-status");
+
+            // Event listener untuk upload file Student ID
+            studentCardFileInput.addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const currentLang = localStorage.getItem('lang') || 'en';
+                studentCardStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_uploading || "Uploading...";
+                studentCardStatus.style.color = "var(--primary)";
+
+                const res = await window.API.uploadFile(file);
+                if (res && res.success) {
+                    // Gunakan origin agar menjadi URL absolut yang lolos validasi URL input browser
+                    studentCardUrlInput.value = window.API.getOrigin() + res.fileUrl;
+                    studentCardStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_upload_success || "Upload success!";
+                    studentCardStatus.style.color = "green";
+                } else {
+                    studentCardStatus.textContent = (res && res.message) || (window.TRANSLATIONS[currentLang]?.lbl_upload_failed || "Upload failed.");
+                    studentCardStatus.style.color = "red";
+                }
+            });
+
+            // Tampilkan field dinamis sesuai peran yang dipilih
+            roleSelect.addEventListener("change", () => {
+                if (roleSelect.value === "student") {
+                    studentFields.style.display = "block";
+                    companyFields.style.display = "none";
+                    document.getElementById("student-card").required = true;
+                    document.getElementById("student-phone").required = true;
+                    document.getElementById("company-phone").required = false;
+                    document.getElementById("register-industry").required = false;
+                } else if (roleSelect.value === "company") {
+                    studentFields.style.display = "none";
+                    companyFields.style.display = "block";
+                    document.getElementById("student-card").required = false;
+                    document.getElementById("student-phone").required = false;
+                    document.getElementById("company-phone").required = true;
+                    document.getElementById("register-industry").required = true;
+                }
+            });
+
+            // Submit Form
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const name = document.getElementById("name").value;
+                const email = document.getElementById("email").value;
+                const password = document.getElementById("password").value;
+                const role = roleSelect.value;
+
+                let details = {};
+                if (role === "student") {
+                    details = {
+                        university: document.getElementById("university").value,
+                        major: document.getElementById("major").value,
+                        visaType: document.getElementById("visa-type").value,
+                        graduationDate: document.getElementById("graduation-date").value || null,
+                        studentCardUrl: document.getElementById("student-card").value,
+                        phone: document.getElementById("student-phone").value
+                    };
+                } else if (role === "company") {
+                    details = {
+                        companyName: document.getElementById("company-name").value,
+                        position: document.getElementById("position").value,
+                        industry: document.getElementById("register-industry").value,
+                        phone: document.getElementById("company-phone").value
+                    };
+                }
+
+                const res = await window.API.register(email, password, name, role, details);
+                const currentLang = localStorage.getItem('lang') || 'en';
+                
+                if (res && res.success) {
+                    const msg = window.TRANSLATIONS[currentLang]?.reg_success || "Registration successful! Redirecting to login...";
+                    window.showToast(msg, "success");
+                    setTimeout(() => {
+                        window.location.href = "login.html";
+                    }, 2000);
+                } else {
+                    window.showToast(res?.message || "Registration failed.", "error");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">S</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Student Name</div>
+                    <span class="user-role-badge" data-i18n="role_student">Student</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item active" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="profile.html" class="menu-item" data-i18n="profile_title">My Profile</a></li>
+                <li><a href="jobs.html" class="menu-item" data-i18n="jobs_title">Find Jobs</a></li>
+                <li><a href="applications.html" class="menu-item" data-i18n="metric_total_apps">My Applications</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 id="welcome-title">Hello, Student!</h1>
+                    <p data-i18n="stud_dash_subtitle">Track your job search progress and visa status.</p>
+                </div>
+                <div id="verification-status-container">
+                    <!-- Status verifikasi dinamis -->
+                </div>
+            </div>
+
+            <!-- Warning Banner if not verified -->
+            <div id="verification-warning" class="alert-toast show toast-warning" style="position: static; transform: none; margin-bottom: 30px; display: none; width: 100%;">
+                <div style="font-size: 0.9rem;" data-i18n="warning_verification">
+                    <strong>Notice:</strong> Your profile has not been verified by the International Office. Companies can still see your applications, but verification adds extra credibility.
+                </div>
+            </div>
+
+            <!-- Placement Status Banner (Hired status) -->
+            <div id="placement-status-banner" class="alert-toast show toast-success" style="position: static; transform: none; margin-bottom: 30px; display: none; width: 100%; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); color: var(--success);">
+                <div style="font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.2rem;">🎉</span>
+                    <span id="placement-status-text">You are currently hired!</span>
+                </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="dashboard-grid">
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <h3 data-i18n="metric_total_apps">Total Applications</h3>
+                        <div class="metric-value" id="stat-total-apps">0</div>
+                    </div>
+                    <div class="metric-icon bg-blue">📝</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <h3 data-i18n="metric_shortlisted">Shortlisted</h3>
+                        <div class="metric-value" id="stat-shortlisted">0</div>
+                    </div>
+                    <div class="metric-icon bg-orange">⭐</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <h3 data-i18n="metric_hired">Hired</h3>
+                        <div class="metric-value" id="stat-hired">0</div>
+                    </div>
+                    <div class="metric-icon bg-green">🎉</div>
+                </div>
+            </div>
+
+            <!-- Upcoming Interviews Section -->
+            <div id="student-interviews-section" style="margin-bottom: 30px; display: none;">
+                <h2 class="section-title" style="font-size: 1.3rem; margin-bottom: 15px;" data-i18n="lbl_interviews_upcoming">Upcoming Interviews</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="th_company">Company</th>
+                                <th data-i18n="th_job">Job Title</th>
+                                <th data-i18n="lbl_interview_datetime">Date & Time</th>
+                                <th data-i18n="lbl_interview_location">Location / Link</th>
+                                <th data-i18n="lbl_interview_notes">Notes</th>
+                                <th data-i18n="th_status">Status</th>
+                                <th data-i18n="th_action">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-interviews-tbody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted);" data-i18n="no_interviews_yet">No interviews scheduled yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Applications Section -->
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="section-title" style="font-size: 1.3rem;" data-i18n="recent_apps">Recent Applications</h2>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <label for="date-filter" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);" data-i18n="lbl_filter_time">Timeframe:</label>
+                    <select id="date-filter" class="form-control" style="width: 160px; padding: 6px 12px; font-size: 0.85rem; cursor: pointer;">
+                        <option value="all" data-i18n="opt_all_time">All Time</option>
+                        <option value="7" data-i18n="opt_last_7">Last 7 Days</option>
+                        <option value="30" data-i18n="opt_last_30">Last 30 Days</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="th_job">Job Title</th>
+                            <th data-i18n="th_company">Company</th>
+                            <th data-i18n="th_applied_date">Date Applied</th>
+                            <th data-i18n="th_visa">Visa Status</th>
+                            <th data-i18n="th_status">Application Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applications-tbody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted);">Loading applications...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Decline & Reschedule Modal -->
+    <div class="modal" id="decline-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="decline-modal-title" data-i18n="lbl_decline_interview">Decline & Propose New Time</h3>
+                <button class="modal-close" onclick="window.closeDeclineModal()">&times;</button>
+            </div>
+            <form id="decline-form">
+                <div class="modal-body">
+                    <input type="hidden" id="decline-interview-id">
+                    
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;" data-i18n="decline_modal_help">
+                        You are declining this interview. You can optionally propose a new date and time and provide a brief note or reason.
+                    </p>
+                    
+                    <div class="form-group">
+                        <label for="suggested-datetime" data-i18n="lbl_suggest_datetime">Proposed Date & Time (Optional)</label>
+                        <input type="datetime-local" id="suggested-datetime" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="decline-reason" data-i18n="lbl_decline_reason">Notes / Reason (Optional)</label>
+                        <textarea id="decline-reason" class="form-control" rows="3" placeholder="e.g. I have a class at this time, can we reschedule to the proposed slot?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="window.closeDeclineModal()" data-i18n="btn_cancel">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="decline-only-btn" data-i18n="btn_decline_only">Decline Only</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="btn_submit_reschedule">Submit Propose</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student" selected>Student</option>
+            <option value="company">Company Admin</option>
+            <option value="school">School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('student');
+            if (!user) return;
+
+            // Load data user dari server untuk mendapatkan data terbaru
+            const profileRes = await window.API.getMe();
+            let currentUser = user;
+            if (profileRes && profileRes.success) {
+                currentUser = profileRes.user;
+            }
+
+            // Set UI details
+            document.getElementById("nav-name").textContent = currentUser.name;
+            document.getElementById("nav-avatar").textContent = currentUser.name.charAt(0).toUpperCase();
+
+            // Render welcome and status based on language
+            function renderLanguageSpecifics() {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                
+                // Welcome title
+                if (currentLang === 'zh-TW') {
+                    document.getElementById("welcome-title").textContent = `您好，${currentUser.name}！`;
+                } else {
+                    document.getElementById("welcome-title").textContent = `Hello, ${currentUser.name}!`;
+                }
+
+                // Verification badge
+                const statusContainer = document.getElementById("verification-status-container");
+                const warningBanner = document.getElementById("verification-warning");
+                
+                if (currentUser.verified) {
+                    const txt = window.TRANSLATIONS[currentLang]?.verified_status || "✓ Verified by University";
+                    statusContainer.innerHTML = `<span class="badge badge-status status-hired" style="padding: 8px 16px; font-size: 0.9rem;">${txt}</span>`;
+                    warningBanner.style.display = "none";
+                } else {
+                    const txt = window.TRANSLATIONS[currentLang]?.pending_status || "⚠️ Pending Verification";
+                    statusContainer.innerHTML = `<span class="badge badge-status status-pending" style="padding: 8px 16px; font-size: 0.9rem;">${txt}</span>`;
+                    warningBanner.style.display = "block";
+                }
+            }
+
+            let allStudentApps = [];
+
+            function renderPlacementStatus() {
+                const hiredApp = allStudentApps.find(a => a.status === 'hired');
+                const placementBanner = document.getElementById("placement-status-banner");
+                const placementText = document.getElementById("placement-status-text");
+                if (hiredApp && placementBanner && placementText) {
+                    placementBanner.style.display = "block";
+                    const currentLang = localStorage.getItem('lang') || 'en';
+                    if (currentLang === 'zh-TW') {
+                        placementText.innerHTML = `您目前已成功錄取於 <strong>${hiredApp.company_name}</strong> 擔任 <strong>${hiredApp.job_title}</strong>！`;
+                    } else {
+                        placementText.innerHTML = `You are currently hired at <strong>${hiredApp.company_name}</strong> as <strong>${hiredApp.job_title}</strong>!`;
+                    }
+                } else if (placementBanner) {
+                    placementBanner.style.display = "none";
+                }
+            }
+
+            renderLanguageSpecifics();
+            document.addEventListener('languageChanged', () => {
+                renderLanguageSpecifics();
+                renderPlacementStatus();
+                if (typeof renderStudentAppsTable === 'function') {
+                    renderStudentAppsTable();
+                }
+                loadInterviews();
+                loadApplications();
+            });
+
+            async function loadApplications() {
+                const appRes = await window.API.getMyApplications();
+                if (appRes && appRes.success) {
+                    allStudentApps = appRes.applications;
+                    
+                    // Hitung statistik
+                    document.getElementById("stat-total-apps").textContent = allStudentApps.length;
+                    document.getElementById("stat-shortlisted").textContent = allStudentApps.filter(a => a.status === 'shortlisted').length;
+                    document.getElementById("stat-hired").textContent = allStudentApps.filter(a => a.status === 'hired').length;
+
+                    renderPlacementStatus();
+                    renderStudentAppsTable();
+                } else {
+                    window.showToast("Failed to fetch applications.", "error");
+                }
+            }
+
+            // Initial load
+            loadApplications();
+
+            // Load student interviews
+            async function loadInterviews() {
+                const res = await window.API.getMyInterviews();
+                const tbody = document.getElementById("student-interviews-tbody");
+                const container = document.getElementById("student-interviews-section");
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                if (res && res.success && res.interviews.length > 0) {
+                    container.style.display = "block";
+                    tbody.innerHTML = res.interviews.map(inv => {
+                        const dateFormatted = new Date(inv.scheduled_at).toLocaleString(currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+
+                        const acceptTxt = window.TRANSLATIONS[currentLang]?.lbl_accept || "Accept";
+                        const declineTxt = window.TRANSLATIONS[currentLang]?.lbl_decline || "Decline";
+
+                        let actionHtml = '';
+                        if (inv.status === 'Pending') {
+                            actionHtml = `
+                                <div style="display: flex; gap: 5px;">
+                                    <button class="btn btn-success" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.respondInterview(${inv.id}, 'Accepted')">${acceptTxt}</button>
+                                    <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.openDeclineModal(${inv.id})">${declineTxt}</button>
+                                </div>
+                            `;
+                        } else {
+                            actionHtml = `-`;
+                        }
+
+                        // Localize status
+                        let statusLabel = inv.status;
+                        if (currentLang === 'zh-TW') {
+                            if (inv.status === 'Pending') statusLabel = '待確認';
+                            else if (inv.status === 'Accepted') statusLabel = '已接受';
+                            else if (inv.status === 'Declined') statusLabel = '已拒絕';
+                        }
+
+                        return `
+                            <tr>
+                                <td><strong>${inv.company_name}</strong></td>
+                                <td><strong>${inv.job_title}</strong></td>
+                                <td>
+                                    <div>📅 ${dateFormatted}</div>
+                                    <div style="margin-top: 6px;">
+                                        <a href="${window.getGoogleCalendarUrl(inv.job_title, inv.scheduled_at, inv.location, inv.notes)}" target="_blank" class="btn btn-outline" style="padding: 2px 6px; font-size: 0.65rem; border-color: #34a853; color: #34a853; display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; white-space: nowrap;">
+                                            📅 + Google Calendar
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    ${inv.location.startsWith('http') ? 
+                                        `<a href="${inv.location}" target="_blank" style="color: var(--primary); text-decoration: underline; font-weight: 500;">Link ↗</a>` : 
+                                        `<span>📍 ${inv.location}</span>`}
+                                </td>
+                                <td><div style="font-size:0.8rem; color:var(--text-muted); max-width: 200px; max-height: 60px; overflow-y: auto;">${inv.notes || '-'}</div></td>
+                                <td>
+                                    <span class="badge badge-status status-${inv.status.toLowerCase()}">${statusLabel}</span>
+                                </td>
+                                <td>${actionHtml}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    container.style.display = "none";
+                }
+            }
+
+            window.respondInterview = async function(id, status) {
+                const res = await window.API.updateInterviewStatus(id, status);
+                if (res && res.success) {
+                    window.showToast(status === 'Accepted' ? "Interview accepted!" : "Interview declined.", "success");
+                    loadInterviews();
+                    loadApplications();
+                } else {
+                    window.showToast(res?.message || "Failed to update interview.", "error");
+                }
+            };
+
+            window.openDeclineModal = function(id) {
+                document.getElementById("decline-interview-id").value = id;
+                document.getElementById("suggested-datetime").value = "";
+                document.getElementById("decline-reason").value = "";
+                document.getElementById("decline-modal").classList.add("active");
+            };
+
+            window.closeDeclineModal = function() {
+                document.getElementById("decline-modal").classList.remove("active");
+            };
+
+            // Decline only button
+            document.getElementById("decline-only-btn").addEventListener("click", async () => {
+                const id = parseInt(document.getElementById("decline-interview-id").value);
+                const res = await window.API.updateInterviewStatus(id, 'Declined', null, '');
+                if (res && res.success) {
+                    window.showToast("Interview declined.", "success");
+                    window.closeDeclineModal();
+                    loadInterviews();
+                    loadApplications();
+                } else {
+                    window.showToast(res?.message || "Failed to decline interview.", "error");
+                }
+            });
+
+            // Propose reschedule form submit
+            document.getElementById("decline-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const id = parseInt(document.getElementById("decline-interview-id").value);
+                const suggestedAt = document.getElementById("suggested-datetime").value;
+                const studentNotes = document.getElementById("decline-reason").value;
+
+                const res = await window.API.updateInterviewStatus(id, 'Declined', suggestedAt || null, studentNotes);
+                if (res && res.success) {
+                    window.showToast("Decline and propose sent.", "success");
+                    window.closeDeclineModal();
+                    loadInterviews();
+                    loadApplications();
+                } else {
+                    window.showToast(res?.message || "Failed to submit response.", "error");
+                }
+            });
+
+            loadInterviews();
+
+            function renderStudentAppsTable() {
+                const tbody = document.getElementById("applications-tbody");
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const timeframe = document.getElementById("date-filter").value;
+
+                let filteredApps = allStudentApps;
+                if (timeframe !== 'all') {
+                    const days = parseInt(timeframe);
+                    const cutoffDate = new Date();
+                    cutoffDate.setDate(cutoffDate.getDate() - days);
+
+                    filteredApps = allStudentApps.filter(app => {
+                        const appDate = new Date(app.applied_date);
+                        return appDate >= cutoffDate;
+                    });
+                }
+
+                if (filteredApps.length === 0) {
+                    const noAppsMsg = window.TRANSLATIONS[currentLang]?.no_apps_yet || "You have not submitted any applications yet.";
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                ${noAppsMsg}
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = filteredApps.map(app => {
+                        const dateStr = new Date(app.applied_date).toLocaleDateString(currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', {day: 'numeric', month: 'short', year: 'numeric'});
+                        const relativeStr = window.getRelativeTime(app.created_at || app.applied_date, currentLang);
+                        return `
+                            <tr>
+                                <td><strong>${app.job_title}</strong><div style="font-size:0.75rem; color:var(--text-muted);">${app.location}</div></td>
+                                <td>${app.company_name}</td>
+                                <td>
+                                    <div>${dateStr}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">🕒 ${relativeStr}</div>
+                                </td>
+                                <td><span class="badge badge-visa">${app.visa_status}</span></td>
+                                 <td>
+                                     ${(() => {
+                                         const hasActiveInterview = app.interview_id && app.interview_status !== 'Declined';
+                                         const displayStatus = hasActiveInterview 
+                                             ? (currentLang === 'zh-TW' ? '面試中' : 'Interview') 
+                                             : (window.TRANSLATIONS[currentLang]?.[`status_${app.status}`] || app.status);
+                                         const statusClass = hasActiveInterview ? 'interview' : app.status;
+                                         return `<span class="badge badge-status status-${statusClass}">${displayStatus}</span>`;
+                                     })()}
+                                     ${((app.status === 'fired' || app.status === 'rejected') && app.termination_reason) ? `
+                                         <div style="margin-top: 4px; font-size: 0.725rem; color: var(--danger); max-width: 180px; line-height: 1.3; font-style: italic;">
+                                             <strong>💬 ${currentLang === 'zh-TW' ? '原因' : 'Reason'}:</strong> "${app.termination_reason}"
+                                         </div>
+                                     ` : ''}
+                                 </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            document.getElementById("date-filter").addEventListener("change", renderStudentAppsTable);
+
+            // Aksi Logout
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            // Demo switcher logic
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "company") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockCompany = { id: 3, email: "company@demo.com", name: "Budi Santoso", role: "company" };
+                    localStorage.setItem("user", JSON.stringify(mockCompany));
+                    window.location.href = "../company/dashboard.html";
+                } else if (target === "school") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockSchool = { id: 2, email: "school@demo.com", name: "Dr. Sarah Adams", role: "school" };
+                    localStorage.setItem("user", JSON.stringify(mockSchool));
+                    window.location.href = "../school/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">C</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Company Name</div>
+                    <span class="user-role-badge" data-i18n="role_company">Company Admin</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item active" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="profile.html" class="menu-item" data-i18n="comp_profile_title">Company Profile</a></li>
+                <li><a href="jobs.html" class="menu-item" data-i18n="comp_jobs_title">Manage Jobs</a></li>
+                <li><a href="applicants.html" class="menu-item" data-i18n="applicants_title">Applicants</a></li>
+                <li><a href="employees.html" class="menu-item" data-i18n="menu_employees">Hired Employees</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 id="welcome-title">Company Dashboard</h1>
+                    <p data-i18n="comp_dash_subtitle">Manage your international recruitment and job openings.</p>
+                </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="dashboard-grid">
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <h3 data-i18n="metric_active_jobs">Active Job Posts</h3>
+                        <div class="metric-value" id="stat-total-jobs">0</div>
+                    </div>
+                    <div class="metric-icon bg-blue">💼</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <h3 data-i18n="metric_incoming_apps">Total Applicants</h3>
+                        <div class="metric-value" id="stat-total-apps">0</div>
+                    </div>
+                    <div class="metric-icon bg-orange">📥</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <h3 data-i18n="metric_hired">Hired Candidates</h3>
+                        <div class="metric-value" id="stat-hired-apps">0</div>
+                    </div>
+                    <div class="metric-icon bg-green">🤝</div>
+                </div>
+            </div>
+
+            <!-- Upcoming Interviews Section -->
+            <div id="company-interviews-section" style="margin-bottom: 30px; display: none;">
+                <h2 class="section-title" style="font-size: 1.3rem; margin-bottom: 15px;" data-i18n="lbl_interviews_upcoming">Upcoming Interviews</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="th_applicant">Applicant</th>
+                                <th data-i18n="lbl_job_title">Job Title</th>
+                                <th data-i18n="lbl_interview_datetime">Date & Time</th>
+                                <th data-i18n="lbl_interview_location">Location / Link</th>
+                                <th data-i18n="th_status">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="company-interviews-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted);" data-i18n="no_interviews_yet">No interviews scheduled yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Applicants Section -->
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="section-title" style="font-size: 1.3rem;" data-i18n="recent_applicants">Recent Incoming Applicants</h2>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <label for="date-filter" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);" data-i18n="lbl_filter_time">Timeframe:</label>
+                    <select id="date-filter" class="form-control" style="width: 160px; padding: 6px 12px; font-size: 0.85rem; cursor: pointer;">
+                        <option value="all" data-i18n="opt_all_time">All Time</option>
+                        <option value="7" data-i18n="opt_last_7">Last 7 Days</option>
+                        <option value="30" data-i18n="opt_last_30">Last 30 Days</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="th_applicant">Applicant</th>
+                            <th data-i18n="lbl_job_title">Job Title</th>
+                            <th data-i18n="lbl_visa">Visa / School</th>
+                            <th data-i18n="th_cv">CV / Resume</th>
+                            <th data-i18n="th_status">Status</th>
+                            <th data-i18n="th_action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="incoming-tbody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted);" data-i18n="jobs_loading">Loading applicants...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student">Student</option>
+            <option value="company" selected>Company Admin</option>
+            <option value="school">School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('company');
+            if (!user) return;
+
+            // Load data profile terbaru
+            const profileRes = await window.API.getMe();
+            let currentUser = user;
+            if (profileRes && profileRes.success) {
+                currentUser = profileRes.user;
+            }
+
+            // Set UI details
+            document.getElementById("nav-name").textContent = currentUser.company_name || currentUser.name;
+            document.getElementById("nav-avatar").textContent = (currentUser.company_name || currentUser.name).charAt(0).toUpperCase();
+            
+            function renderWelcomeTitle() {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                if (currentLang === 'zh-TW') {
+                    document.getElementById("welcome-title").textContent = `歡迎，${currentUser.name}！`;
+                } else {
+                    document.getElementById("welcome-title").textContent = `Welcome, ${currentUser.name}!`;
+                }
+            }
+
+            renderWelcomeTitle();
+            document.addEventListener('languageChanged', renderWelcomeTitle);
+
+            // Load statistik pekerjaan
+            const jobsRes = await window.API.getMyJobs();
+            if (jobsRes && jobsRes.success) {
+                document.getElementById("stat-total-jobs").textContent = jobsRes.jobs.length;
+            }
+
+            // Load data pelamar masuk
+            let allApplications = [];
+            async function loadApplicants() {
+                const appRes = await window.API.getIncomingApplications();
+                const tbody = document.getElementById("incoming-tbody");
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                if (appRes && appRes.success) {
+                    allApplications = appRes.applications;
+                    
+                    document.getElementById("stat-total-apps").textContent = allApplications.length;
+                    document.getElementById("stat-hired-apps").textContent = allApplications.filter(a => a.status === 'hired').length;
+
+                    renderApplicantsTable();
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-danger); padding: 30px;">
+                                Failed to fetch applicants.
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            function renderApplicantsTable() {
+                const tbody = document.getElementById("incoming-tbody");
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const timeframe = document.getElementById("date-filter").value;
+
+                let filteredApps = allApplications;
+                if (timeframe !== 'all') {
+                    const days = parseInt(timeframe);
+                    const cutoffDate = new Date();
+                    cutoffDate.setDate(cutoffDate.getDate() - days);
+
+                    filteredApps = allApplications.filter(app => {
+                        const appDate = new Date(app.applied_date);
+                        return appDate >= cutoffDate;
+                    });
+                }
+
+                if (filteredApps.length === 0) {
+                    const noAppsMsg = window.TRANSLATIONS[currentLang]?.no_applicants_yet || "No applicants yet.";
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                ${noAppsMsg}
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    const viewCvTxt = currentLang === 'zh-TW' ? '檢視 CV ↗' : 'View CV ↗';
+                    const noCvTxt = currentLang === 'zh-TW' ? '未提供履歷' : 'No CV';
+                    const verifiedLabel = currentLang === 'zh-TW' ? '⚡ (已驗證)' : '⚡ (Verified)';
+
+                    const recentApps = filteredApps.slice(0, 5);
+                    tbody.innerHTML = recentApps.map(app => {
+                        const verifiedText = app.student_verified 
+                            ? (currentLang === 'zh-TW' ? '已驗證' : 'Verified') 
+                            : (currentLang === 'zh-TW' ? '未驗證' : 'Unverified');
+                            
+                        const badgeClass = app.student_verified ? 'status-hired' : 'status-pending';
+
+                        const statusLabel = window.TRANSLATIONS[currentLang]?.[`status_${app.status}`] || app.status;
+                        const appDateStr = app.applied_date
+                            ? new Date(app.applied_date).toLocaleDateString(currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', {day: 'numeric', month: 'short', year: 'numeric'})
+                            : '-';
+
+                        return `
+                            <tr>
+                                <td>
+                                    <strong>${app.student_name}</strong>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">${app.student_email}</div>
+                                    <div style="margin-top:4px;">
+                                        <span class="badge badge-status ${badgeClass}" style="font-size:0.65rem; padding: 1px 4px;">${verifiedText}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>${app.job_title}</strong>
+                                    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">📅 ${appDateStr}</div>
+                                    <div style="font-size:0.725rem; color:var(--text-muted); margin-top:2px;">🕒 ${window.getRelativeTime(app.created_at || app.applied_date, currentLang)}</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-visa">${app.visa_type}</span>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+                                        ${app.university}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                                        ${app.cv_url ? `
+                                            <a href="${window.resolveUploadUrl(app.cv_url)}" target="_blank" class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem; white-space: nowrap; text-align: center;">
+                                                ${viewCvTxt}
+                                            </a>
+                                        ` : `
+                                            <span style="color: var(--text-muted); font-style: italic; font-size: 0.8rem; text-align: center;">${noCvTxt}</span>
+                                        `}
+                                        ${app.work_permit_url ? `
+                                            <a href="${window.resolveUploadUrl(app.work_permit_url)}" target="_blank" class="btn btn-outline" style="padding: 4px 8px; font-size: 0.75rem; white-space: nowrap; text-align: center; border-color: var(--primary); color: var(--primary);">
+                                                ${currentLang === 'zh-TW' ? '工作許可證 ↗' : 'Work Permit ↗'}
+                                            </a>
+                                        ` : `
+                                            <span style="color: var(--text-muted); font-style: italic; font-size: 0.75rem; text-align: center;">${currentLang === 'zh-TW' ? '無許可證' : 'No Permit'}</span>
+                                        `}
+                                    </div>
+                                </td>
+                                <td>
+                                     ${(() => {
+                                         const hasActiveInterview = app.interview_id && app.interview_status !== 'Declined';
+                                         const displayStatus = hasActiveInterview 
+                                             ? (currentLang === 'zh-TW' ? '面試中' : 'Interview') 
+                                             : statusLabel;
+                                         const statusClass = hasActiveInterview ? 'interview' : app.status;
+                                         return `<span class="badge badge-status status-${statusClass}">${displayStatus}</span>`;
+                                     })()}
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        ${app.status === 'hired' ? `
+                                            <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.fireEmployee(${app.id})">${currentLang === 'zh-TW' ? '解僱' : 'Fire'}</button>
+                                        ` : ((app.status === 'rejected' || app.status === 'fired') ? '-' : `
+                                            <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.updateStatus(${app.id}, 'shortlisted')">Shortlist</button>
+                                            <button class="btn btn-success" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.updateStatus(${app.id}, 'hired')">Hire</button>
+                                            <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="window.updateStatus(${app.id}, 'rejected')">Reject</button>
+                                        `)}
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            document.getElementById("date-filter").addEventListener("change", renderApplicantsTable);
+
+            window.updateStatus = async function(id, status) {
+                const res = await window.API.updateApplicationStatus(id, status);
+                if (res && res.success) {
+                    window.showToast("Status updated successfully!", "success");
+                    loadApplicants();
+                } else {
+                    window.showToast(res?.message || "Failed to update status.", "error");
+                }
+            };
+
+            window.fireEmployee = async function(id) {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const promptMsg = currentLang === 'zh-TW'
+                    ? '請輸入解僱原因（此資訊將會同步給學校與學生）：'
+                    : 'Please enter the reason for termination (this information will be shared with the school and student):';
+                
+                const reason = prompt(promptMsg);
+                if (reason === null) return; // cancelled
+                
+                if (reason.trim() === '') {
+                    const validationMsg = currentLang === 'zh-TW'
+                        ? '解僱原因為必填欄位。'
+                        : 'Termination reason is required.';
+                    window.showToast(validationMsg, "error");
+                    return;
+                }
+                
+                const res = await window.API.updateApplicationStatus(id, 'fired', reason.trim());
+                if (res && res.success) {
+                    const successMsg = currentLang === 'zh-TW' ? '解僱成功！' : 'Employee terminated successfully!';
+                    window.showToast(successMsg, "success");
+                    loadApplicants();
+                } else {
+                    window.showToast(res?.message || "Failed to update status.", "error");
+                }
+            };
+
+            // Load interviews
+            async function loadInterviews() {
+                const res = await window.API.getMyInterviews();
+                const tbody = document.getElementById("company-interviews-tbody");
+                const container = document.getElementById("company-interviews-section");
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                if (res && res.success && res.interviews.length > 0) {
+                    container.style.display = "block";
+                    tbody.innerHTML = res.interviews.map(inv => {
+                        const dateFormatted = new Date(inv.scheduled_at).toLocaleString(currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+
+                        return `
+                            <tr>
+                                <td>
+                                    <strong>${inv.student_name}</strong>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">${inv.student_email}</div>
+                                </td>
+                                <td><strong>${inv.job_title}</strong></td>
+                                <td>
+                                    <div>📅 ${dateFormatted}</div>
+                                    <div style="margin-top: 6px;">
+                                        <a href="${window.getGoogleCalendarUrl(inv.job_title, inv.scheduled_at, inv.location, inv.notes)}" target="_blank" class="btn btn-outline" style="padding: 2px 6px; font-size: 0.65rem; border-color: #34a853; color: #34a853; display: inline-flex; align-items: center; gap: 2px; border-radius: 4px; white-space: nowrap; line-height: 1; height: auto;">
+                                            📅 + Google Calendar
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    ${inv.location.startsWith('http') ? 
+                                        `<a href="${inv.location}" target="_blank" style="color: var(--primary); text-decoration: underline; font-weight: 500;">Link ↗</a>` : 
+                                        `<span>📍 ${inv.location}</span>`}
+                                </td>
+                                <td>
+                                    <span class="badge badge-status status-${inv.status.toLowerCase()}">${inv.status}</span>
+                                    ${(inv.status === 'Declined' && inv.suggested_at) ? `
+                                        <div style="margin-top: 6px; font-size: 0.725rem; text-align: left; background: var(--danger-light); border: 1px solid rgba(244, 63, 94, 0.2); border-radius: 6px; padding: 6px; color: var(--danger); max-width: 220px; line-height: 1.35;">
+                                            <strong>💡 ${currentLang === 'zh-TW' ? '提議新時間' : 'Proposed Time'}:</strong>
+                                            <div style="font-weight: 600; margin-top: 2px;">📅 ${new Date(inv.suggested_at).toLocaleString(currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})}</div>
+                                            ${inv.student_notes ? `<div style="margin-top: 4px; border-top: 1px dashed rgba(244, 63, 94, 0.15); padding-top: 4px; font-style: italic; margin-bottom: 6px;">"${inv.student_notes}"</div>` : ''}
+                                            <div style="display: flex; gap: 4px; margin-top: 4px;">
+                                                <button class="btn btn-success" style="padding: 2px 4px; font-size: 0.65rem; line-height: 1;" onclick="window.respondReschedule(${inv.id}, 'Accept')">${currentLang === 'zh-TW' ? '接受' : 'Accept'}</button>
+                                                <button class="btn btn-danger" style="padding: 2px 4px; font-size: 0.65rem; line-height: 1;" onclick="window.respondReschedule(${inv.id}, 'Decline')">${currentLang === 'zh-TW' ? '拒絕' : 'Decline'}</button>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    container.style.display = "none";
+                }
+            }
+
+            window.respondReschedule = async function(id, action) {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const confirmMsg = action === 'Accept'
+                    ? (currentLang === 'zh-TW' ? '您確定要接受學生的面試時間提議嗎？' : 'Are you sure you want to accept the student\'s reschedule proposal?')
+                    : (currentLang === 'zh-TW' ? '您確定要拒絕學生的面試時間提議嗎？' : 'Are you sure you want to decline the student\'s reschedule proposal?');
+                
+                if (confirm(confirmMsg)) {
+                    const res = await window.API.respondReschedule(id, action);
+                    if (res && res.success) {
+                        const successMsg = action === 'Accept'
+                            ? (currentLang === 'zh-TW' ? '已接受提議，面試時間已更新！' : 'Proposal accepted, interview time updated!')
+                            : (currentLang === 'zh-TW' ? '已拒絕提議。' : 'Proposal declined.');
+                        window.showToast(successMsg, "success");
+                        loadInterviews();
+                        loadApplicants();
+                    } else {
+                        window.showToast(res?.message || "Failed to update interview.", "error");
+                    }
+                }
+            };
+
+            document.addEventListener('languageChanged', () => {
+                loadApplicants();
+                loadInterviews();
+            });
+
+            loadApplicants();
+            loadInterviews();
+
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "student") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockStudent = { id: 1, email: "student@demo.com", name: "Aria Wijaya", role: "student" };
+                    localStorage.setItem("user", JSON.stringify(mockStudent));
+                    window.location.href = "../student/dashboard.html";
+                } else if (target === "school") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockSchool = { id: 2, email: "school@demo.com", name: "Dr. Sarah Adams", role: "school" };
+                    localStorage.setItem("user", JSON.stringify(mockSchool));
+                    window.location.href = "../school/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

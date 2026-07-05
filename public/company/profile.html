@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Profile - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">C</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Company Name</div>
+                    <span class="user-role-badge" data-i18n="role_company">Company Admin</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="profile.html" class="menu-item active" data-i18n="comp_profile_title">Company Profile</a></li>
+                <li><a href="jobs.html" class="menu-item" data-i18n="comp_jobs_title">Manage Jobs</a></li>
+                <li><a href="applicants.html" class="menu-item" data-i18n="applicants_title">Applicants</a></li>
+                <li><a href="employees.html" class="menu-item" data-i18n="menu_employees">Hired Employees</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 data-i18n="comp_profile_title">Company Profile</h1>
+                    <p data-i18n="comp_profile_subtitle">Manage your organization's public profile to stand out to international candidates.</p>
+                </div>
+            </div>
+
+            <!-- Profile Form Card -->
+            <div class="auth-card" style="max-width: 100%; width: 100%; box-shadow: var(--shadow-sm);">
+                <form id="profile-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="company-name" data-i18n="lbl_comp_name">Company Name</label>
+                            <input type="text" id="company-name" class="form-control" required placeholder="TechCorp Ltd">
+                        </div>
+                        <div class="form-group">
+                            <label for="industry" data-i18n="lbl_industry">Company Industry / College</label>
+                            <select id="industry" class="form-control" required style="cursor: pointer;">
+                                <option value="" data-i18n="opt_select_industry">Select Industry / College</option>
+                                <option value="Business & Finance" data-i18n="ind_business">Business & Finance</option>
+                                <option value="Art & Design" data-i18n="ind_design">Art & Design</option>
+                                <option value="Technology & Logistics" data-i18n="ind_info_dist">Technology & Logistics</option>
+                                <option value="Intelligent Industry & AI" data-i18n="ind_smart_industry">Intelligent Industry & AI</option>
+                                <option value="Languages & Education" data-i18n="ind_languages">Languages & Education</option>
+                                <option value="Healthcare & Nursing" data-i18n="ind_nursing_health">Healthcare & Nursing</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="website" data-i18n="lbl_web">Company Website</label>
+                            <input type="url" id="website" class="form-control" placeholder="https://techcorp.example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="logo-url" data-i18n="lbl_logo">Logo URL</label>
+                            <input type="url" id="logo-url" class="form-control" placeholder="https://images.example.com/logo.png">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name" data-i18n="lbl_fullname">HR Contact Name</label>
+                            <input type="text" id="name" class="form-control" required placeholder="Budi Santoso">
+                        </div>
+                        <div class="form-group">
+                            <label for="position" data-i18n="lbl_position">HR Contact Position</label>
+                            <input type="text" id="position" class="form-control" placeholder="HR Manager">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email" data-i18n="lbl_email">Email Address</label>
+                            <input type="email" id="email" class="form-control" readonly style="background-color: var(--background); cursor: not-allowed;">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone" data-i18n="lbl_phone">Phone Number</label>
+                            <input type="tel" id="phone" class="form-control" placeholder="04-2219-5678">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bio" data-i18n="lbl_comp_bio">Company Description / Bio</label>
+                        <textarea id="bio" class="form-control" rows="5"></textarea>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px;">
+                        <button type="button" class="btn btn-secondary" onclick="location.reload();">Reset</button>
+                        <button type="submit" class="btn btn-primary" style="padding: 10px 24px;" data-i18n="btn_save">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student">Student</option>
+            <option value="company" selected>Company Admin</option>
+            <option value="school">School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('company');
+            if (!user) return;
+
+            // Load data profil dari server
+            const res = await window.API.getMe();
+            if (res && res.success) {
+                const currentUser = res.user;
+
+                document.getElementById("nav-name").textContent = currentUser.company_name || currentUser.name;
+                document.getElementById("nav-avatar").textContent = (currentUser.company_name || currentUser.name).charAt(0).toUpperCase();
+
+                document.getElementById("name").value = currentUser.name || "";
+                document.getElementById("email").value = currentUser.email || "";
+                document.getElementById("phone").value = currentUser.phone || "";
+                document.getElementById("company-name").value = currentUser.company_name || "";
+                document.getElementById("position").value = currentUser.position || "";
+                document.getElementById("industry").value = currentUser.industry || "";
+                document.getElementById("website").value = currentUser.website || "";
+                document.getElementById("logo-url").value = currentUser.logo_url || "";
+                document.getElementById("bio").value = currentUser.bio || "";
+            } else {
+                window.showToast("Failed to load profile.", "error");
+            }
+
+            // Submit form edit profil
+            const form = document.getElementById("profile-form");
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const profileData = {
+                    name: document.getElementById("name").value,
+                    companyName: document.getElementById("company-name").value,
+                    position: document.getElementById("position").value,
+                    industry: document.getElementById("industry").value,
+                    website: document.getElementById("website").value,
+                    logoUrl: document.getElementById("logo-url").value,
+                    bio: document.getElementById("bio").value,
+                    phone: document.getElementById("phone").value
+                };
+
+                const updateRes = await window.API.updateCompanyProfile(profileData);
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                if (updateRes && updateRes.success) {
+                    const msg = window.TRANSLATIONS[currentLang]?.profile_success || "Profile updated successfully!";
+                    window.showToast(msg, "success");
+                    
+                    // Update sesi lokal
+                    const localUser = JSON.parse(localStorage.getItem('user'));
+                    localUser.name = profileData.name;
+                    localUser.company_name = profileData.companyName;
+                    localStorage.setItem('user', JSON.stringify(localUser));
+
+                    document.getElementById("nav-name").textContent = profileData.companyName;
+                    document.getElementById("nav-avatar").textContent = profileData.companyName.charAt(0).toUpperCase();
+
+                    // Redirect back to dashboard
+                    setTimeout(() => {
+                        window.location.href = "dashboard.html";
+                    }, 1200);
+                } else {
+                    window.showToast(updateRes?.message || "Failed to update profile.", "error");
+                }
+            });
+
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "student") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockStudent = { id: 1, email: "student@demo.com", name: "Aria Wijaya", role: "student" };
+                    localStorage.setItem("user", JSON.stringify(mockStudent));
+                    window.location.href = "../student/dashboard.html";
+                } else if (target === "school") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockSchool = { id: 2, email: "school@demo.com", name: "Dr. Sarah Adams", role: "school" };
+                    localStorage.setItem("user", JSON.stringify(mockSchool));
+                    window.location.href = "../school/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

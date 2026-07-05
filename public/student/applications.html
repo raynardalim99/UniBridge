@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">S</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Student Name</div>
+                    <span class="user-role-badge" data-i18n="role_student">Student</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="profile.html" class="menu-item" data-i18n="profile_title">My Profile</a></li>
+                <li><a href="jobs.html" class="menu-item" data-i18n="jobs_title">Find Jobs</a></li>
+                <li><a href="applications.html" class="menu-item active" data-i18n="metric_total_apps">My Applications</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 data-i18n="metric_total_apps">My Applications</h1>
+                    <p data-i18n="stud_dash_subtitle">Track your job search progress and visa status.</p>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="section-title" style="font-size: 1.2rem;" data-i18n="history_title">Application History</h2>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <label for="date-filter" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);" data-i18n="lbl_filter_time">Timeframe:</label>
+                    <select id="date-filter" class="form-control" style="width: 160px; padding: 6px 12px; font-size: 0.85rem; cursor: pointer;">
+                        <option value="all" data-i18n="opt_all_time">All Time</option>
+                        <option value="7" data-i18n="opt_last_7">Last 7 Days</option>
+                        <option value="30" data-i18n="opt_last_30">Last 30 Days</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Applications History -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="th_job">Job Title</th>
+                            <th data-i18n="th_company">Company</th>
+                            <th data-i18n="th_applied_date">Date Applied</th>
+                            <th data-i18n="th_visa">Visa Status</th>
+                            <th data-i18n="lbl_cover_letter">Cover Letter</th>
+                            <th data-i18n="th_status">Application Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted);" data-i18n="jobs_loading">Loading applications...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student" selected>Student</option>
+            <option value="company">Company Admin</option>
+            <option value="school">School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('student');
+            if (!user) return;
+
+            document.getElementById("nav-name").textContent = user.name;
+            document.getElementById("nav-avatar").textContent = user.name.charAt(0).toUpperCase();
+
+            let allApplications = [];
+
+            // Ambil data lamaran dari API
+            async function loadApplications() {
+                const appRes = await window.API.getMyApplications();
+                const tbody = document.getElementById("history-tbody");
+
+                if (appRes && appRes.success) {
+                    allApplications = appRes.applications;
+                    renderApplicationsTable();
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-danger); padding: 30px;">
+                                Failed to load applications history.
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            function renderApplicationsTable() {
+                const tbody = document.getElementById("history-tbody");
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const timeframe = document.getElementById("date-filter").value;
+
+                const getTimelineHtml = (status, hasInterview, interviewStatus) => {
+                    const steps = [
+                        { id: 'pending', label: currentLang === 'zh-TW' ? '已投遞' : 'Applied' },
+                        { id: 'shortlisted', label: currentLang === 'zh-TW' ? '候選中' : 'Shortlisted' },
+                        { id: 'interview', label: currentLang === 'zh-TW' ? '面試中' : 'Interview' },
+                        { id: 'hired', label: currentLang === 'zh-TW' ? '錄取' : 'Hired' }
+                    ];
+                    
+                    let isFailed = false;
+                    let failedLabel = '';
+                    
+                    if (status === 'rejected') {
+                        isFailed = true;
+                        failedLabel = currentLang === 'zh-TW' ? '未錄取' : 'Rejected';
+                    } else if (status === 'fired') {
+                        isFailed = true;
+                        failedLabel = currentLang === 'zh-TW' ? '已解僱' : 'Fired';
+                    }
+                    
+                    // Determine completed and active steps
+                    const isCompleted = (idx) => {
+                        if (idx === 0) return true; // Applied is always completed
+                        if (idx === 1) return (status === 'shortlisted' || hasInterview || status === 'interview' || status === 'hired');
+                        if (idx === 2) return ((hasInterview && interviewStatus === 'Accepted') || status === 'interview' || status === 'hired');
+                        if (idx === 3) return (status === 'hired');
+                        return false;
+                    };
+                    
+                    const isActive = (idx) => {
+                        if (isCompleted(idx)) return false;
+                        if (idx === 2) return (hasInterview && interviewStatus !== 'Accepted');
+                        if (idx === 3) return (hasInterview && interviewStatus === 'Accepted');
+                        return false;
+                    };
+                    
+                    // Calculate progress bar width based on completed or active steps
+                    let progressWidth = 0;
+                    if (isCompleted(3)) {
+                        progressWidth = 100;
+                    } else if (isActive(3) || isCompleted(2)) {
+                        progressWidth = 100;
+                    } else if (isActive(2) || isCompleted(1)) {
+                        if (isActive(2)) {
+                            progressWidth = 66.66;
+                        } else {
+                            progressWidth = 33.33;
+                        }
+                    }
+                    
+                    let timelineStepsHtml = steps.map((step, idx) => {
+                        let stepClass = 'timeline-step';
+                        if (isCompleted(idx)) stepClass += ' completed';
+                        else if (isActive(idx)) stepClass += ' active';
+                        
+                        if (isFailed && idx === 3) {
+                            stepClass = 'timeline-step failed';
+                            return `
+                                <div class="${stepClass}">
+                                    <div class="timeline-step-icon">❌</div>
+                                    <div class="timeline-step-label">${failedLabel}</div>
+                                </div>
+                            `;
+                        }
+                        
+                        const icons = ['📝', '⭐', '🗣️', '🎉'];
+                        const icon = isCompleted(idx) ? '✓' : icons[idx];
+                        
+                        return `
+                            <div class="${stepClass}">
+                                <div class="timeline-step-icon">${icon}</div>
+                                <div class="timeline-step-label">${step.label}</div>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    return `
+                        <div class="timeline-wrapper">
+                            <div class="timeline-steps" style="position: relative;">
+                                <div class="timeline-line">
+                                    <div class="timeline-progress-bar" style="width: ${progressWidth}%;"></div>
+                                </div>
+                                ${timelineStepsHtml}
+                            </div>
+                        </div>
+                    `;
+                };
+
+                let filteredApps = allApplications;
+                if (timeframe !== 'all') {
+                    const days = parseInt(timeframe);
+                    const cutoffDate = new Date();
+                    cutoffDate.setDate(cutoffDate.getDate() - days);
+
+                    filteredApps = allApplications.filter(app => {
+                        const appDate = new Date(app.applied_date);
+                        return appDate >= cutoffDate;
+                    });
+                }
+
+                if (filteredApps.length === 0) {
+                    const noAppsMsg = window.TRANSLATIONS[currentLang]?.no_apps_yet || "You have not submitted any applications yet.";
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                                ${noAppsMsg}
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = filteredApps.map(app => {
+                        const dateFormatted = new Date(app.applied_date).toLocaleDateString(currentLang === 'zh-TW' ? 'zh-TW' : 'en-US', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric'
+                        });
+                        const relativeStr = window.getRelativeTime(app.created_at || app.applied_date, currentLang);
+                        const noCoverLetter = currentLang === 'zh-TW' ? '無自我推薦信' : 'No cover letter';
+
+                        const hasActiveInterview = app.interview_id && app.interview_status !== 'Declined';
+                        const displayStatus = hasActiveInterview 
+                            ? (currentLang === 'zh-TW' ? '面試中' : 'Interview') 
+                            : (window.TRANSLATIONS[currentLang]?.[`status_${app.status}`] || app.status);
+                        const statusClass = hasActiveInterview ? 'interview' : app.status;
+
+                        return `
+                            <tr class="app-row" onclick="window.toggleTimeline(${app.id})">
+                                <td>
+                                    <strong>${app.job_title}</strong>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">📍 ${app.location}</div>
+                                </td>
+                                <td>${app.company_name}</td>
+                                <td>
+                                    <div>${dateFormatted}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">🕒 ${relativeStr}</div>
+                                </td>
+                                <td><span class="badge badge-visa">${app.visa_status}</span></td>
+                                <td style="max-width: 250px;">
+                                    <div style="font-size: 0.85rem; max-height: 50px; overflow-y: auto; white-space: pre-line; border: 1px solid var(--border); padding: 6px; border-radius: 4px; background: #fafafa;">
+                                        ${app.cover_letter || `<span style="color:var(--text-muted); font-style:italic;">${noCoverLetter}</span>`}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 500;">
+                                        <span class="badge badge-status status-${statusClass}">${displayStatus}</span>
+                                        <span class="collapse-icon" id="icon-${app.id}">▼</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="timeline-row-${app.id}" class="timeline-row" style="display: none; background: rgba(99, 102, 241, 0.02);">
+                                <td colspan="6" style="padding: 20px 40px; border-bottom: 1px solid var(--border);">
+                                    <div style="font-weight: 600; font-size: 0.85rem; margin-bottom: 15px; color: var(--text-main);">
+                                        ${currentLang === 'zh-TW' ? '📋 申請進度狀態條' : '📋 Application Progress Timeline'}
+                                    </div>
+                                    ${getTimelineHtml(app.status, hasActiveInterview, app.interview_status)}
+                                    ${((app.status === 'fired' || app.status === 'rejected') && app.termination_reason) ? `
+                                        <div style="margin-top: 15px; font-size: 0.8rem; color: var(--danger); line-height: 1.4; padding: 12px; background: var(--danger-light); border: 1px solid rgba(244, 63, 94, 0.15); border-radius: 6px; font-style: italic;">
+                                            <strong>💬 ${currentLang === 'zh-TW' ? '原因' : 'Reason'}:</strong> "${app.termination_reason}"
+                                        </div>
+                                    ` : ''}
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            document.getElementById("date-filter").addEventListener("change", renderApplicationsTable);
+
+            document.addEventListener('languageChanged', () => {
+                renderApplicationsTable();
+            });
+
+            window.toggleTimeline = function(id) {
+                const row = document.getElementById(`timeline-row-${id}`);
+                const icon = document.getElementById(`icon-${id}`);
+                if (row) {
+                    const isHidden = row.style.display === 'none';
+                    row.style.display = isHidden ? 'table-row' : 'none';
+                    if (icon) {
+                        if (isHidden) icon.classList.add('rotated');
+                        else icon.classList.remove('rotated');
+                    }
+                }
+            };
+
+            loadApplications();
+
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "company") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockCompany = { id: 3, email: "company@demo.com", name: "Budi Santoso", role: "company" };
+                    localStorage.setItem("user", JSON.stringify(mockCompany));
+                    window.location.href = "../company/dashboard.html";
+                } else if (target === "school") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockSchool = { id: 2, email: "school@demo.com", name: "Dr. Sarah Adams", role: "school" };
+                    localStorage.setItem("user", JSON.stringify(mockSchool));
+                    window.location.href = "../school/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

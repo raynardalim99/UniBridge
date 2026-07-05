@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Jobs - UniBridge</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                UniBridge
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="nav-avatar">S</div>
+                <div class="user-info">
+                    <div class="user-name" id="nav-name">Student Name</div>
+                    <span class="user-role-badge" data-i18n="role_student">Student</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="menu-item" data-i18n="recent_apps">Dashboard Overview</a></li>
+                <li><a href="profile.html" class="menu-item" data-i18n="profile_title">My Profile</a></li>
+                <li><a href="jobs.html" class="menu-item active" data-i18n="jobs_title">Find Jobs</a></li>
+                <li><a href="applications.html" class="menu-item" data-i18n="metric_total_apps">My Applications</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="logout-btn" style="width: 100%;" data-i18n="nav_logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 data-i18n="jobs_title">Find Jobs</h1>
+                    <p data-i18n="jobs_subtitle">Discover career opportunities with visa sponsorship support (OPT, CPT, H-1B).</p>
+                </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="table-container" style="padding: 20px; margin-bottom: 25px;">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <div style="flex-grow: 2; min-width: 250px;">
+                        <input type="text" id="search-input" class="form-control" data-i18n="search_placeholder" placeholder="Search by title, location, or company...">
+                    </div>
+                    <div style="flex-grow: 1; min-width: 150px;">
+                        <select id="industry-filter" class="form-control" style="cursor: pointer;">
+                            <option value="" data-i18n="opt_all_industries">All Industries</option>
+                            <option value="Business & Finance" data-i18n="ind_business">Business & Finance</option>
+                            <option value="Art & Design" data-i18n="ind_design">Art & Design</option>
+                            <option value="Technology & Logistics" data-i18n="ind_info_dist">Technology & Logistics</option>
+                            <option value="Intelligent Industry & AI" data-i18n="ind_smart_industry">Intelligent Industry & AI</option>
+                            <option value="Languages & Education" data-i18n="ind_languages">Languages & Education</option>
+                            <option value="Healthcare & Nursing" data-i18n="ind_nursing_health">Healthcare & Nursing</option>
+                        </select>
+                    </div>
+                    <div style="flex-grow: 1; min-width: 150px;">
+                        <select id="visa-filter" class="form-control" style="cursor: pointer;">
+                            <option value="" data-i18n="all_visas">All Visa / Sponsorship Types</option>
+                            <option value="Work Permit Sponsorship" data-i18n="policy_sp_work">Work Permit Sponsorship</option>
+                            <option value="Student Work Permit Friendly" data-i18n="policy_student_work">Student Work Permit Friendly</option>
+                            <option value="No Sponsorship Required" data-i18n="policy_no_sp">No Sponsorship Required</option>
+                        </select>
+                    </div>
+                    <div style="flex-grow: 1; min-width: 150px;">
+                        <select id="job-type-filter" class="form-control" style="cursor: pointer;">
+                            <option value="" data-i18n="opt_all_types">All Job Types</option>
+                            <option value="Full-time" data-i18n="opt_full_time">Full-time</option>
+                            <option value="Internship" data-i18n="opt_internship">Internship</option>
+                            <option value="Part-time" data-i18n="opt_part_time">Part-time</option>
+                        </select>
+                    </div>
+                    <div style="flex-grow: 1; min-width: 150px;">
+                        <select id="language-filter" class="form-control" style="cursor: pointer;">
+                            <option value="" data-i18n="opt_all_langs">All Language Requirements</option>
+                            <option value="English & Mandarin" data-i18n="lang_both">English & Mandarin</option>
+                            <option value="English Only" data-i18n="lang_english">English Only</option>
+                            <option value="Mandarin Only" data-i18n="lang_mandarin">Mandarin Only</option>
+                            <option value="No Requirement" data-i18n="lang_none">No Requirement</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button id="search-btn" class="btn btn-primary" style="padding: 12px 24px;" data-i18n="btn_filter">Filter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Listings Split Layout -->
+            <div class="jobs-layout">
+                <!-- Left Column: Jobs List -->
+                <div class="jobs-list" id="jobs-list-container">
+                    <div style="text-align: center; color: var(--text-muted); padding: 40px;" data-i18n="jobs_loading">
+                        Loading job listings...
+                    </div>
+                </div>
+
+                <!-- Right Column: Job Details Preview -->
+                <div class="job-details-panel" id="job-details-container">
+                    <div style="text-align: center; color: var(--text-muted); padding: 40px;" data-i18n="select_job_prompt">
+                        Select a job on the left to view the description and apply.
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Apply Job Modal -->
+    <div class="modal" id="apply-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-job-title" data-i18n="apply_now_btn">Apply Now</h3>
+                <button class="modal-close" id="modal-close-btn">&times;</button>
+            </div>
+            <form id="apply-form">
+                <div class="modal-body">
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;" data-i18n="modal_apply_desc">
+                        Write a brief cover letter. Please verify and attach your CV and Work Permit files.
+                    </p>
+                    <input type="hidden" id="modal-job-id">
+                    
+                    <div class="form-group">
+                        <label for="cover-letter" data-i18n="lbl_cover_letter">Cover Letter</label>
+                        <textarea id="cover-letter" class="form-control" rows="4" placeholder="" required></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="cv-url" data-i18n="lbl_cv">Resume / CV URL</label>
+                        <input type="url" id="cv-url" class="form-control" placeholder="https://drive.google.com/file/d/your-resume-link" required>
+                        <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="lbl_upload_file">Or upload a file:</span>
+                            <input type="file" id="cv-file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" style="font-size: 0.85rem;">
+                            <span id="cv-upload-status" style="font-size: 0.85rem; font-weight: bold; color: var(--primary);"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="work-permit-url" data-i18n="lbl_work_permit_url">Work Permit URL</label>
+                        <input type="url" id="work-permit-url" class="form-control" placeholder="https://drive.google.com/file/d/your-work-permit-link" required>
+                        <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="lbl_upload_file">Or upload a file:</span>
+                            <input type="file" id="work-permit-file" accept=".pdf,.png,.jpg,.jpeg" style="font-size: 0.85rem;">
+                            <span id="work-permit-upload-status" style="font-size: 0.85rem; font-weight: bold; color: var(--primary);"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="modal-cancel-btn" data-i18n="btn_cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="btn_submit_app">Send Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Demo Switcher -->
+    <div class="demo-switcher">
+        <span class="switcher-label">Demo Role:</span>
+        <select class="switcher-select" id="role-switcher">
+            <option value="student" selected>Student</option>
+            <option value="company">Company Admin</option>
+            <option value="school">School Admin</option>
+        </select>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/api.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            // Cek proteksi halaman
+            const user = window.checkPageProtection('student');
+            if (!user) return;
+
+            document.getElementById("nav-name").textContent = user.name;
+            document.getElementById("nav-avatar").textContent = user.name.charAt(0).toUpperCase();
+
+            let activeJobs = [];
+            let appliedJobIds = [];
+
+            // Muat data profil siswa untuk pre-fill CV
+            let studentProfile = null;
+            const profileRes = await window.API.getMe();
+            if (profileRes && profileRes.success) {
+                studentProfile = profileRes.user;
+            }
+
+            // Muat data lamaran siswa untuk memeriksa pekerjaan yang sudah dilamar
+            const appRes = await window.API.getMyApplications();
+            if (appRes && appRes.success) {
+                appliedJobIds = appRes.applications
+                    .filter(a => a.status !== 'rejected' && a.status !== 'fired')
+                    .map(a => parseInt(a.job_id) || a.job_id);
+            }
+
+            // File Upload Inputs in Modal
+            const cvFileInput = document.getElementById("cv-file");
+            const cvUrlInput = document.getElementById("cv-url");
+            const cvUploadStatus = document.getElementById("cv-upload-status");
+
+            const workPermitFileInput = document.getElementById("work-permit-file");
+            const workPermitUrlInput = document.getElementById("work-permit-url");
+            const workPermitUploadStatus = document.getElementById("work-permit-upload-status");
+
+            // Event handler upload CV
+            cvFileInput.addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const currentLang = localStorage.getItem('lang') || 'en';
+                cvUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_uploading || "Uploading...";
+                cvUploadStatus.style.color = "var(--primary)";
+
+                const res = await window.API.uploadFile(file);
+                if (res && res.success) {
+                    cvUrlInput.value = window.API.getOrigin() + res.fileUrl;
+                    cvUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_upload_success || "Upload success!";
+                    cvUploadStatus.style.color = "green";
+                } else {
+                    cvUploadStatus.textContent = (res && res.message) || (window.TRANSLATIONS[currentLang]?.lbl_upload_failed || "Upload failed.");
+                    cvUploadStatus.style.color = "red";
+                }
+            });
+
+            // Event handler upload Work Permit
+            workPermitFileInput.addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const currentLang = localStorage.getItem('lang') || 'en';
+                workPermitUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_uploading || "Uploading...";
+                workPermitUploadStatus.style.color = "var(--primary)";
+
+                const res = await window.API.uploadFile(file);
+                if (res && res.success) {
+                    workPermitUrlInput.value = window.API.getOrigin() + res.fileUrl;
+                    workPermitUploadStatus.textContent = window.TRANSLATIONS[currentLang]?.lbl_upload_success || "Upload success!";
+                    workPermitUploadStatus.style.color = "green";
+                } else {
+                    workPermitUploadStatus.textContent = (res && res.message) || (window.TRANSLATIONS[currentLang]?.lbl_upload_failed || "Upload failed.");
+                    workPermitUploadStatus.style.color = "red";
+                }
+            });
+
+            // Fungsi render daftar lowongan kerja
+            async function loadJobs() {
+                const search = document.getElementById("search-input").value;
+                const visa = document.getElementById("visa-filter").value;
+                const industry = document.getElementById("industry-filter").value;
+                const jobType = document.getElementById("job-type-filter").value;
+                const language = document.getElementById("language-filter").value;
+
+                const jobsRes = await window.API.getJobs({ search, visa, industry, jobType, language });
+                const listContainer = document.getElementById("jobs-list-container");
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                if (jobsRes && jobsRes.success) {
+                    activeJobs = jobsRes.jobs;
+                    if (activeJobs.length === 0) {
+                        const noJobsMsg = window.TRANSLATIONS[currentLang]?.no_jobs_found || "No jobs found.";
+                        listContainer.innerHTML = `
+                            <div style="text-align: center; color: var(--text-muted); padding: 40px; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);">
+                                ${noJobsMsg}
+                            </div>
+                        `;
+                        const selectJobPrompt = window.TRANSLATIONS[currentLang]?.select_job_prompt || "Select a job.";
+                        document.getElementById("job-details-container").innerHTML = `
+                            <div style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                <span style="font-size: 3rem;">💼</span>
+                                <p style="margin-top: 15px; font-weight: 600;">${selectJobPrompt}</p>
+                            </div>
+                        `;
+                    } else {
+                        listContainer.innerHTML = activeJobs.map(job => {
+                            const isApplied = appliedJobIds.includes(job.id);
+                            const appliedLabel = currentLang === 'zh-TW' ? '已投遞' : 'Applied';
+                            
+                            // Localize job type
+                            let jobTypeLabel = job.job_type || 'Full-time';
+                            if (currentLang === 'zh-TW') {
+                                if (jobTypeLabel === 'Full-time') jobTypeLabel = '全職';
+                                else if (jobTypeLabel === 'Internship') jobTypeLabel = '實習';
+                                else if (jobTypeLabel === 'Part-time') jobTypeLabel = '兼職';
+                            }
+
+                            // Localize language requirement
+                            let langLabel = job.language_requirement || 'No Requirement';
+                            if (currentLang === 'zh-TW') {
+                                if (langLabel === 'English & Mandarin') langLabel = '華語與英文';
+                                else if (langLabel === 'English Only') langLabel = '僅限英文';
+                                else if (langLabel === 'Mandarin Only') langLabel = '僅限華語';
+                                else langLabel = '無特定語言要求';
+                            }
+                            
+                            return `
+                                <div class="job-card" id="job-card-${job.id}" onclick="window.selectJob(${job.id})">
+                                    <div class="job-card-header">
+                                        <div>
+                                            <div class="job-company">${job.company_name}</div>
+                                            <div class="job-title">${job.title}</div>
+                                        </div>
+                                        ${isApplied ? `<span class="badge badge-status status-hired">${appliedLabel}</span>` : ''}
+                                    </div>
+                                    <div class="job-meta">
+                                        <span class="badge badge-status status-shortlisted" style="font-weight:600;">${jobTypeLabel}</span>
+                                        <span class="badge badge-visa" style="background-color: var(--success-light); color: var(--success); border-color: var(--success-light); font-weight:600;">🗣️ ${langLabel}</span>
+                                        <span class="badge badge-visa">${job.visa_status}</span>
+                                        <span class="badge badge-location">📍 ${job.location}</span>
+                                        <span class="badge badge-location">💵 ${job.salary}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+
+                        // Pilih pekerjaan pertama secara default jika ada data
+                        window.selectJob(activeJobs[0].id);
+                    }
+                } else {
+                    listContainer.innerHTML = `
+                        <div style="text-align: center; color: var(--text-danger); padding: 40px; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);">
+                            Failed to load jobs.
+                        </div>
+                    `;
+                }
+            }
+
+            // Fungsi global untuk memilih pekerjaan & memuat detailnya
+            window.selectJob = async function(id) {
+                document.querySelectorAll(".job-card").forEach(el => el.classList.remove("active"));
+                
+                const selectedCard = document.getElementById(`job-card-${id}`);
+                if (selectedCard) selectedCard.classList.add("active");
+
+                const detailsContainer = document.getElementById("job-details-container");
+                detailsContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 40px;">Loading details...</div>';
+
+                const res = await window.API.getJobDetails(id);
+                if (res && res.success) {
+                    const job = res.job;
+                    const hasApplied = appliedJobIds.includes(job.id);
+                    const currentLang = localStorage.getItem('lang') || 'en';
+                    
+                    const salaryTitle = window.TRANSLATIONS[currentLang]?.job_salary_title || "Salary Info";
+                    const descTitle = window.TRANSLATIONS[currentLang]?.job_desc_title || "Job Description";
+                    const aboutCompTitle = window.TRANSLATIONS[currentLang]?.about_comp_title || "About Company";
+                    const visitWeb = window.TRANSLATIONS[currentLang]?.visit_web || "Visit Website";
+                    const appSentBtn = window.TRANSLATIONS[currentLang]?.app_sent_btn || "✓ Application Submitted";
+                    const applyNowBtn = window.TRANSLATIONS[currentLang]?.apply_now_btn || "Apply Now";
+
+                    // Localize job type
+                    let jobTypeLabel = job.job_type || 'Full-time';
+                    if (currentLang === 'zh-TW') {
+                        if (jobTypeLabel === 'Full-time') jobTypeLabel = '全職';
+                        else if (jobTypeLabel === 'Internship') jobTypeLabel = '實習';
+                        else if (jobTypeLabel === 'Part-time') jobTypeLabel = '兼職';
+                    }
+
+                    // Localize language requirement
+                    let langLabel = job.language_requirement || 'No Requirement';
+                    if (currentLang === 'zh-TW') {
+                        if (langLabel === 'English & Mandarin') langLabel = '華語與英文';
+                        else if (langLabel === 'English Only') langLabel = '僅限英文';
+                        else if (langLabel === 'Mandarin Only') langLabel = '僅限華語';
+                        else langLabel = '無特定語言要求';
+                    }
+
+                    detailsContainer.innerHTML = `
+                        <div class="job-details-header">
+                            <div style="color: var(--primary); font-weight: 700; margin-bottom: 6px;">${job.company_name}</div>
+                            <h2>${job.title}</h2>
+                            
+                            <div class="job-meta" style="margin-top: 15px;">
+                                <span class="badge badge-status status-shortlisted" style="font-size: 0.85rem; padding: 6px 12px; font-weight: 600;">${jobTypeLabel}</span>
+                                <span class="badge badge-visa" style="font-size: 0.85rem; padding: 6px 12px; background-color: var(--success-light); color: var(--success); border-color: var(--success-light); font-weight: 600;">🗣️ ${langLabel}</span>
+                                <span class="badge badge-visa" style="font-size: 0.85rem; padding: 6px 12px;">Visa Support: ${job.visa_status}</span>
+                                <span class="badge badge-location" style="font-size: 0.85rem; padding: 6px 12px;">📍 ${job.location}</span>
+                            </div>
+                        </div>
+
+                        <div class="job-details-section">
+                            <h3>${salaryTitle}</h3>
+                            <p>${job.salary}</p>
+                        </div>
+
+                        <div class="job-details-section">
+                            <h3>${descTitle}</h3>
+                            <p>${job.description}</p>
+                        </div>
+
+                        <div class="job-details-section" style="background-color: var(--background); padding: 15px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-top: 25px;">
+                            <h3 style="margin-bottom: 5px;">${aboutCompTitle}</h3>
+                            <p style="font-style: italic; font-size: 0.85rem;">${job.company_bio || 'No company profile details.'}</p>
+                            ${job.website ? `<a href="${job.website}" target="_blank" style="color: var(--primary); font-weight: 600; font-size: 0.85rem; display: inline-block; margin-top: 8px;">${visitWeb} ↗</a>` : ''}
+                        </div>
+
+                        <div style="margin-top: 30px;">
+                            ${hasApplied ? `
+                                <button class="btn btn-secondary btn-block" style="width:100%; cursor: not-allowed;" disabled>
+                                    ${appSentBtn}
+                                </button>
+                            ` : `
+                                <button class="btn btn-primary btn-block" style="width:100%;" onclick="window.openApplyModal(${job.id}, '${job.title}', '${job.company_name}')">
+                                    ${applyNowBtn}
+                                </button>
+                            `}
+                        </div>
+                    `;
+                } else {
+                    detailsContainer.innerHTML = `
+                        <div style="text-align: center; color: var(--text-danger); padding: 40px;">
+                            Failed to load details.
+                        </div>
+                    `;
+                }
+            };
+
+            // Fungsi membuka Modal Lamaran
+            window.openApplyModal = function(id, title, company) {
+                const currentLang = localStorage.getItem('lang') || 'en';
+                const applyHeader = currentLang === 'zh-TW' ? `向 ${company} 投遞履歷` : `Apply to ${company}`;
+                
+                document.getElementById("modal-job-id").value = id;
+                document.getElementById("modal-job-title").textContent = applyHeader;
+                document.getElementById("cover-letter").value = "";
+                
+                // Pre-fill CV and Work Permit from student profile
+                document.getElementById("cv-url").value = (studentProfile && studentProfile.cv_url) || "";
+                document.getElementById("work-permit-url").value = (studentProfile && studentProfile.work_permit_url) || "";
+                
+                // Reset file inputs and upload statuses
+                document.getElementById("cv-file").value = "";
+                document.getElementById("work-permit-file").value = "";
+                document.getElementById("cv-upload-status").textContent = "";
+                document.getElementById("work-permit-upload-status").textContent = "";
+                
+                document.getElementById("apply-modal").classList.add("active");
+            };
+
+            const closeModal = () => {
+                document.getElementById("apply-modal").classList.remove("active");
+            };
+            document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+            document.getElementById("modal-cancel-btn").addEventListener("click", closeModal);
+
+            // Kirim Lamaran via Modal
+            document.getElementById("apply-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const jobId = parseInt(document.getElementById("modal-job-id").value);
+                const coverLetter = document.getElementById("cover-letter").value;
+                const workPermitUrl = document.getElementById("work-permit-url").value;
+                const cvUrl = document.getElementById("cv-url").value;
+
+                const applyRes = await window.API.applyJob(jobId, coverLetter, workPermitUrl, cvUrl);
+                const currentLang = localStorage.getItem('lang') || 'en';
+
+                if (applyRes && applyRes.success) {
+                    const msg = window.TRANSLATIONS[currentLang]?.app_success || "Application submitted successfully!";
+                    window.showToast(msg, "success");
+                    closeModal();
+                    
+                    appliedJobIds.push(jobId);
+                    loadJobs();
+                } else {
+                    let errMsg = applyRes?.message || "Failed to submit application.";
+                    if (applyRes && applyRes.errorCode && window.TRANSLATIONS[currentLang]?.[applyRes.errorCode]) {
+                        errMsg = window.TRANSLATIONS[currentLang][applyRes.errorCode];
+                    }
+                    window.showToast(errMsg, "error");
+                }
+            });
+
+            document.getElementById("search-btn").addEventListener("click", loadJobs);
+            document.getElementById("search-input").addEventListener("keypress", (e) => {
+                if (e.key === "Enter") loadJobs();
+            });
+            document.getElementById("industry-filter").addEventListener("change", loadJobs);
+            document.getElementById("visa-filter").addEventListener("change", loadJobs);
+            document.getElementById("job-type-filter").addEventListener("change", loadJobs);
+            document.getElementById("language-filter").addEventListener("change", loadJobs);
+
+            // Listen language change
+            document.addEventListener('languageChanged', () => {
+                loadJobs();
+            });
+
+            loadJobs();
+
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                window.API.logout();
+            });
+
+            const switcher = document.getElementById("role-switcher");
+            switcher.addEventListener("change", () => {
+                const target = switcher.value;
+                if (target === "company") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockCompany = { id: 3, email: "company@demo.com", name: "Budi Santoso", role: "company" };
+                    localStorage.setItem("user", JSON.stringify(mockCompany));
+                    window.location.href = "../company/dashboard.html";
+                } else if (target === "school") {
+                    localStorage.setItem("token", "DEMO_TOKEN");
+                    const mockSchool = { id: 2, email: "school@demo.com", name: "Dr. Sarah Adams", role: "school" };
+                    localStorage.setItem("user", JSON.stringify(mockSchool));
+                    window.location.href = "../school/dashboard.html";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
